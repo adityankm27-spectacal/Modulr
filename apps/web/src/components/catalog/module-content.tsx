@@ -18,6 +18,7 @@ import { PdfViewer } from "@/components/content/pdf-viewer";
 import { QuestionCard } from "@/components/content/question-card";
 import { Markdown } from "@/components/markdown/markdown";
 import { Badge } from "@/components/ui/badge";
+import { SplitViewButton } from "@/components/catalog/split-view";
 import {
   getCodeProgramVideos,
   getCodePrograms,
@@ -70,6 +71,11 @@ interface Props {
   selectedProgramId?: string;
   /** `?s=` on the Slides tab, when a module has more than one file. */
   selectedSlideId?: string;
+  /**
+   * Where the Slides tab's file picker links to. Defaults to the Slides tab; split view on
+   * the notes tab keeps the picker inside split view.
+   */
+  slidesHref?: string;
   autoplay?: boolean;
 }
 
@@ -96,6 +102,7 @@ async function TabContent({
   selectedVideoId,
   selectedProgramId,
   selectedSlideId,
+  slidesHref,
   autoplay = false,
 }: Props) {
   switch (tab) {
@@ -130,7 +137,7 @@ async function TabContent({
           moduleId={moduleId}
           drafts={drafts}
           viewer={viewer}
-          basePath={basePath}
+          href={slidesHref ?? `${basePath}?tab=slides`}
           selectedSlideId={selectedSlideId}
         />
       );
@@ -362,9 +369,11 @@ export async function VideosTab({
 async function DocumentPdf({
   doc,
   viewer,
+  actions,
 }: {
   doc: { id: string; title: string; pdf_path: string | null } | null;
   viewer: Props["viewer"];
+  actions?: ReactNode;
 }) {
   const url = doc?.pdf_path ? await getNotesPdfUrl(doc.pdf_path) : null;
   if (!doc || !url) return null;
@@ -375,6 +384,7 @@ async function DocumentPdf({
       watermark={viewer ? { name: viewer.name, email: viewer.email } : null}
       userId={viewer?.userId ?? null}
       marksKey={`doc:${doc.id}:${doc.pdf_path}`}
+      actions={actions}
     />
   );
 }
@@ -395,12 +405,16 @@ async function NotesTab({
   }
   return (
     <article>
-      <p className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        Updated {dateFormat.format(new Date(doc.updated_at))}
-        {drafts && !doc.is_published ? <Badge variant="highlight">Draft</Badge> : null}
-      </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          Updated {dateFormat.format(new Date(doc.updated_at))}
+          {drafts && !doc.is_published ? <Badge variant="highlight">Draft</Badge> : null}
+        </p>
+        {/* A PDF has its own toolbar (Mark, Full screen), where the button goes instead. */}
+        {doc.pdf_path ? null : <SplitViewButton />}
+      </div>
       {doc.pdf_path ? (
-        <DocumentPdf doc={doc} viewer={viewer} />
+        <DocumentPdf doc={doc} viewer={viewer} actions={<SplitViewButton />} />
       ) : (
         <Markdown>{doc.content_md}</Markdown>
       )}
@@ -416,13 +430,14 @@ async function SlidesTab({
   moduleId,
   drafts,
   viewer,
-  basePath,
+  href,
   selectedSlideId,
 }: {
   moduleId: string;
   drafts: boolean;
   viewer: Props["viewer"];
-  basePath: string;
+  /** The picker's links, before `&s=`. */
+  href: string;
   selectedSlideId?: string;
 }) {
   const all = await getSlides(moduleId, { drafts });
@@ -449,7 +464,7 @@ async function SlidesTab({
               return (
                 <li key={slide.id}>
                   <Link
-                    href={`${basePath}?tab=slides&s=${slide.id}`}
+                    href={`${href}&s=${slide.id}`}
                     scroll={false}
                     replace
                     aria-current={current ? "true" : undefined}

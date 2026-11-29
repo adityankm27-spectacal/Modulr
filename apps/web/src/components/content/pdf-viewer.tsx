@@ -2,7 +2,7 @@
 
 import { Highlighter, Loader2, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { MarkLayer, MarkToolbar, type MarkMode } from "@/components/content/pdf-marks";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,7 @@ export function PdfViewer({
   watermark,
   userId,
   marksKey,
+  actions,
 }: {
   url: string;
   title: string;
@@ -43,6 +44,8 @@ export function PdfViewer({
   userId: string | null;
   /** Identifies this PDF file for saved marks; change it when the file is replaced. */
   marksKey: string;
+  /** Extra buttons in the toolbar beside Mark and Full screen (hidden in full screen). */
+  actions?: ReactNode;
 }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [failed, setFailed] = useState(false);
@@ -279,6 +282,7 @@ export function PdfViewer({
           <Highlighter aria-hidden="true" />
           {mode ? "Done" : "Mark"}
         </Button>
+        {full ? null : actions}
         {full ? (
           <>
             <Button
