@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { ModuleCounts, ModuleTabId } from "@/lib/module-tabs";
 import { ModuleTabsNav } from "./module-tabs-nav";
+import { SplitView } from "./split-view";
 
 /**
  * The module page's tabs, switched in the browser. The server sends every tab's
@@ -17,12 +18,18 @@ export function InstantModuleTabs({
   counts,
   hasCodeTab,
   panels,
+  splitSlides,
+  initialSplit = false,
 }: {
   basePath: string;
   initialTab: ModuleTabId;
   counts: ModuleCounts | undefined;
   hasCodeTab: boolean;
   panels: Partial<Record<ModuleTabId, ReactNode>>;
+  /** The slides shown beside the notes in split view; null when the module has none. */
+  splitSlides?: ReactNode | null;
+  /** `?split=1`: open the notes tab in split view. */
+  initialSplit?: boolean;
 }) {
   const [active, setActive] = useState(initialTab);
 
@@ -44,7 +51,15 @@ export function InstantModuleTabs({
           onSelect={select}
         />
       </div>
-      <div className="mt-6">{panels[active]}</div>
+      <div className="mt-6">
+        {active === "notes" ? (
+          <SplitView slides={splitSlides ?? null} initialOpen={initialSplit}>
+            {panels.notes}
+          </SplitView>
+        ) : (
+          panels[active]
+        )}
+      </div>
     </>
   );
 }

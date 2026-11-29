@@ -21,6 +21,7 @@ import {
 import { InstantModuleTabs } from "@/components/catalog/instant-module-tabs";
 import { moduleTabs, parseModuleTab } from "@/lib/module-tabs";
 import { parseQuestionFilters } from "@/lib/questions";
+import { parseSplit } from "@/lib/split-view";
 import { isUuid } from "@/lib/validation";
 
 type Params = Promise<{ subjectId: string; moduleNumber: string }>;
@@ -61,6 +62,7 @@ export default async function ModulePage({
     autoplay?: string | string[];
     p?: string | string[];
     s?: string | string[];
+    split?: string | string[];
   }>;
 }) {
   const [data, viewer] = await Promise.all([load(params), getViewer()]);
@@ -99,6 +101,8 @@ export default async function ModulePage({
   const tone = SUBJECT_TONE[style.tone];
   const previous = modules[index - 1];
   const next = modules[index + 1];
+  const moduleCounts = counts.get(current.id);
+  const hasSlides = (moduleCounts?.slides ?? 0) > 0;
   const contentViewer = viewer
     ? { userId: viewer.userId, name: viewer.profile?.full_name ?? "", email: viewer.email ?? "" }
     : null;
@@ -143,8 +147,26 @@ export default async function ModulePage({
           key={[tab, query.v, query.p, query.s, query.marks, query.session].join(":")}
           basePath={basePath}
           initialTab={tab}
-          counts={counts.get(current.id)}
+          counts={moduleCounts}
           hasCodeTab={hasCodeTab}
+          initialSplit={tab === "notes" && parseSplit(query.split)}
+          // Split view's own copy of the slides, whose file picker stays in split view.
+          splitSlides={
+            hasSlides ? (
+              <Suspense fallback={<TabSkeleton />}>
+                <ModuleContent
+                  moduleId={current.id}
+                  subjectId={subject.id}
+                  tab="slides"
+                  basePath={basePath}
+                  filters={filters}
+                  viewer={contentViewer}
+                  selectedSlideId={typeof query.s === "string" ? query.s : undefined}
+                  slidesHref={`${basePath}?tab=notes&split=1`}
+                />
+              </Suspense>
+            ) : null
+          }
           panels={Object.fromEntries(
             moduleTabs({ hasCodeTab }).map(({ id }) => [
               id,
@@ -172,7 +194,7 @@ export default async function ModulePage({
             <ModuleTabsNav
               basePath={basePath}
               active={tab}
-              counts={counts.get(current.id)}
+              counts={moduleCounts}
               hasCodeTab={hasCodeTab}
             />
           </div>
