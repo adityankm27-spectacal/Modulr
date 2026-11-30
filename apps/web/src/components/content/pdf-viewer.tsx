@@ -4,6 +4,7 @@ import { Highlighter, Loader2, Maximize2, Minimize2 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { MarkLayer, MarkToolbar, type MarkMode } from "@/components/content/pdf-marks";
+import { useInSplitView } from "@/components/catalog/split-view";
 import { useWheelZoom, ZoomControls } from "@/components/content/zoom-controls";
 import { Button } from "@/components/ui/button";
 import {
@@ -158,7 +159,13 @@ export function PdfViewer({
     (direction: 1 | -1) => setZoom((z) => stepZoom(z, direction, maxZoom)),
     [maxZoom],
   );
-  useWheelZoom(wrapRef, setZoom, maxZoom, pdf !== null);
+  // Zoom only in a split-view pane or full screen; leaving both goes back to 100%.
+  const inSplit = useInSplitView();
+  const canZoom = full || inSplit;
+  useEffect(() => {
+    if (!canZoom) setZoom(1);
+  }, [canZoom]);
+  useWheelZoom(wrapRef, setZoom, maxZoom, pdf !== null && canZoom);
 
   // Native fullscreen where the browser supports it (not iPhone Safari); otherwise the
   // same layout is shown as a fixed overlay.
@@ -284,7 +291,7 @@ export function PdfViewer({
           {mode ? "Done" : "Mark"}
         </Button>
         {full ? null : actions}
-        <ZoomControls zoom={zoom} onZoom={setZoom} max={maxZoom} />
+        {canZoom ? <ZoomControls zoom={zoom} onZoom={setZoom} max={maxZoom} /> : null}
         <Button
           type="button"
           variant="outline"

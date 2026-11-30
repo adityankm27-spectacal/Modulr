@@ -296,6 +296,14 @@ function PaneLabel({ children }: { children: ReactNode }) {
 }
 
 /**
+ * True inside an open split view (either pane). Zoom is offered only there and in full
+ * screen; the normal notes page keeps a plain toolbar.
+ */
+export function useInSplitView(): boolean {
+  return useContext(SplitViewContext)?.open ?? false;
+}
+
+/**
  * The "Split view" button beside Mark and Full screen. Renders nothing outside a
  * SplitView (e.g. the Slides tab or an admin preview).
  */
