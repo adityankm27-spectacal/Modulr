@@ -338,7 +338,8 @@ export function SplitViewButton() {
       onClick={state.toggle}
     >
       <Columns2 aria-hidden="true" />
-      {state.open ? "Close split" : "Split view"}
+      {/* Icon only in a narrow toolbar; the label stays for screen readers. */}
+      <span className="@max-sm:sr-only">{state.open ? "Close split" : "Split view"}</span>
     </Button>
   );
 }

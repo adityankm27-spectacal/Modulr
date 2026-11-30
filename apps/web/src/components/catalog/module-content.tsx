@@ -19,6 +19,7 @@ import { QuestionCard } from "@/components/content/question-card";
 import { Markdown } from "@/components/markdown/markdown";
 import { Badge } from "@/components/ui/badge";
 import { SplitViewButton } from "@/components/catalog/split-view";
+import { ZoomableContent } from "@/components/content/zoom-controls";
 import {
   getCodeProgramVideos,
   getCodePrograms,
@@ -405,18 +406,16 @@ async function NotesTab({
   }
   return (
     <article>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          Updated {dateFormat.format(new Date(doc.updated_at))}
-          {drafts && !doc.is_published ? <Badge variant="highlight">Draft</Badge> : null}
-        </p>
-        {/* A PDF has its own toolbar (Mark, Full screen), where the button goes instead. */}
-        {doc.pdf_path ? null : <SplitViewButton />}
-      </div>
+      <p className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        Updated {dateFormat.format(new Date(doc.updated_at))}
+        {drafts && !doc.is_published ? <Badge variant="highlight">Draft</Badge> : null}
+      </p>
       {doc.pdf_path ? (
         <DocumentPdf doc={doc} viewer={viewer} actions={<SplitViewButton />} />
       ) : (
-        <Markdown>{doc.content_md}</Markdown>
+        <ZoomableContent actions={<SplitViewButton />}>
+          <Markdown>{doc.content_md}</Markdown>
+        </ZoomableContent>
       )}
     </article>
   );
