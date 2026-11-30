@@ -2,6 +2,7 @@
 
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useInSplitView } from "@/components/catalog/split-view";
 import { cn } from "@/lib/utils";
 import { clampZoom, stepZoom, wheelSteps, ZOOM_MAX, ZOOM_MIN, zoomPercent } from "@/lib/zoom";
 
@@ -90,7 +91,7 @@ export function useWheelZoom(
 }
 
 /**
- * Markdown notes with their own zoom. CSS `zoom` scales the text and lets it reflow to the
+ * Markdown notes, zoomable inside a split-view pane. CSS `zoom` scales the text and lets it reflow to the
  * pane's width, so zooming in never scrolls sideways.
  */
 export function ZoomableContent({
@@ -100,13 +101,18 @@ export function ZoomableContent({
   children: ReactNode;
   actions?: ReactNode;
 }) {
+  const inSplit = useInSplitView();
   const [zoom, setZoom] = useState(1);
   const ref = useRef<HTMLDivElement>(null);
-  useWheelZoom(ref, setZoom);
+  // Zoom only in a split-view pane; the normal notes page has none.
+  useEffect(() => {
+    if (!inSplit) setZoom(1);
+  }, [inSplit]);
+  useWheelZoom(ref, setZoom, undefined, inSplit);
   return (
     <div ref={ref}>
       <div className="mb-4 flex flex-wrap items-center justify-end gap-2 @container">
-        <ZoomControls zoom={zoom} onZoom={setZoom} />
+        {inSplit ? <ZoomControls zoom={zoom} onZoom={setZoom} /> : null}
         {actions}
       </div>
       <div className="min-w-0 transition-[zoom] duration-200 ease-out" style={{ zoom }}>
