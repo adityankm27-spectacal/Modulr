@@ -1,7 +1,16 @@
 "use client";
 
 import { formatTimestamp, type VideoChapter } from "@modulr/shared";
-import { Loader2, Maximize, Minimize, Play, RotateCcw, SkipForward } from "lucide-react";
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  Loader2,
+  Maximize,
+  Minimize,
+  Play,
+  RotateCcw,
+  SkipForward,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
@@ -14,6 +23,13 @@ import { Watermark } from "./watermark";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 const UP_NEXT_SECONDS = 8;
+const SKIP_SECONDS = 10;
+/** Two taps closer than this on the same side are a double tap. */
+const DOUBLE_TAP_MS = 300;
+/** After a double tap, each further tap within this time skips again (tap-tap-tap = 30s). */
+const TAP_STREAK_MS = 700;
+
+type Side = -1 | 1;
 
 interface Props {
   video: { id: string; title: string; durationSec: number | null; chapters: VideoChapter[] };
@@ -296,10 +312,59 @@ export function VideoPlayer({
   const skip = useCallback(
     (delta: number) => {
       const end = duration ?? Number.POSITIVE_INFINITY;
-      seek(Math.min(Math.max(0, position.current + delta), end), false);
+      const target = Math.min(Math.max(0, position.current + delta), end);
+      // Move the known position now, so quick repeated skips add up before the
+      // player's next timeupdate arrives.
+      position.current = target;
+      setTime(target);
+      seek(target, false);
     },
     [duration, seek],
   );
+
+  // ---- Double tap to skip (touch screens) -------------------------------------------
+  // The iframe is cross-origin, so taps inside it can't be seen. Touch screens get two
+  // invisible zones over the left and right of the video instead: double tap skips 10s
+  // back or forward, a single tap plays or pauses.
+  const tap = useRef<{ side: Side; at: number; streak: boolean } | null>(null);
+  const singleTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [skipFlash, setSkipFlash] = useState<{ side: Side; seconds: number } | null>(null);
+
+  useEffect(
+    () => () => {
+      if (singleTapTimer.current) clearTimeout(singleTapTimer.current);
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+    },
+    [],
+  );
+
+  const onSideTap = (side: Side) => {
+    const now = Date.now();
+    const last = tap.current;
+    const limit = last?.streak ? TAP_STREAK_MS : DOUBLE_TAP_MS;
+    if (singleTapTimer.current) clearTimeout(singleTapTimer.current);
+    singleTapTimer.current = null;
+
+    if (last && last.side === side && now - last.at < limit) {
+      tap.current = { side, at: now, streak: true };
+      skip(side * SKIP_SECONDS);
+      setSkipFlash((flash) => ({
+        side,
+        seconds: flash?.side === side ? flash.seconds + SKIP_SECONDS : SKIP_SECONDS,
+      }));
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+      flashTimer.current = setTimeout(() => setSkipFlash(null), TAP_STREAK_MS);
+      return;
+    }
+
+    tap.current = { side, at: now, streak: false };
+    singleTapTimer.current = setTimeout(() => {
+      singleTapTimer.current = null;
+      tap.current = null;
+      togglePlay();
+    }, DOUBLE_TAP_MS);
+  };
 
   useEffect(() => {
     if (!playback) return;
@@ -450,6 +515,43 @@ export function VideoPlayer({
         {playback ? <Watermark name={watermark.name} email={watermark.email} /> : null}
 
         {/*
+          Touch screens only. The bottom strip stays clear so the player's own seek bar
+          and buttons keep working, and the middle stays clear for its play button.
+        */}
+        {playback ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 bottom-14 z-10 hidden justify-between pointer-coarse:flex"
+          >
+            {([-1, 1] as const).map((side) => (
+              <div
+                key={side}
+                onClick={() => onSideTap(side)}
+                className="pointer-events-auto relative h-full w-[30%] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]"
+              >
+                {skipFlash?.side === side ? (
+                  <div
+                    className={cn(
+                      "absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/15 text-white",
+                      side < 0 ? "rounded-r-[50%]" : "rounded-l-[50%]",
+                    )}
+                  >
+                    {side < 0 ? (
+                      <ChevronsLeft className="size-7" />
+                    ) : (
+                      <ChevronsRight className="size-7" />
+                    )}
+                    <span className="text-sm font-bold [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]">
+                      {skipFlash.seconds}s
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {/*
           Fullscreen for the whole player (video + watermark). The provider's own fullscreen
           button inside the iframe can't work: fullscreening the iframe alone would drop the
           watermark, so the iframe isn't allowed to. This one sits where people look for it.
@@ -508,6 +610,10 @@ export function VideoPlayer({
                 Start over
               </button>
             </span>
+          ) : playback ? (
+            <p className="hidden text-muted-foreground pointer-coarse:block">
+              Double-tap the left or right side to skip {SKIP_SECONDS}s
+            </p>
           ) : null}
         </div>
         <div className="flex items-center gap-2">
