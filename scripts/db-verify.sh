@@ -34,3 +34,4 @@ echo "→ seed"
 
 echo "→ tests"
 "${PSQL[@]}" -d "$DB" -f "$TESTS"
+"${PSQL[@]}" -d "$DB" -f "$ROOT/scripts/db/mirrors.test.sql"
