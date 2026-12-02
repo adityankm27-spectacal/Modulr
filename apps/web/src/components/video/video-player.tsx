@@ -28,6 +28,8 @@ const SKIP_SECONDS = 10;
 const DOUBLE_TAP_MS = 300;
 /** After a double tap, each further tap within this time skips again (tap-tap-tap = 30s). */
 const TAP_STREAK_MS = 700;
+/** How long the double-tap zones let taps through after the player's own controls are used. */
+const ZONES_PAUSE_MS = 6000;
 
 type Side = -1 | 1;
 
@@ -89,6 +91,7 @@ export function VideoPlayer({
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState<number | null>(video.durationSec);
   const [rate, setRate] = useState(1);
+  const rateRef = useRef(1);
   const [ended, setEnded] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [resumed, setResumed] = useState(false);
@@ -237,6 +240,7 @@ export function VideoPlayer({
         case "ready":
           for (const name of ["timeupdate", "play", "pause", "ended"])
             command("addEventListener", name, name);
+          if (rateRef.current !== 1) command("setPlaybackRate", rateRef.current);
           applyResume();
           break;
         case "timeupdate": {
@@ -278,9 +282,13 @@ export function VideoPlayer({
   };
 
   // ---- Speed, fullscreen, up next ------------------------------------------------
+  // The iframe player's own speed menu can be hard to reach on phones, so the speed
+  // picker under the video works for both engines (player.js setPlaybackRate).
   useEffect(() => {
+    rateRef.current = rate;
     if (videoEl.current) videoEl.current.playbackRate = rate;
-  }, [rate, playback]);
+    else command("setPlaybackRate", rate);
+  }, [command, rate, playback]);
 
   useEffect(() => {
     const sync = () => setFullscreen(document.fullscreenElement === container.current);
@@ -330,11 +338,14 @@ export function VideoPlayer({
   const singleTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [skipFlash, setSkipFlash] = useState<{ side: Side; seconds: number } | null>(null);
+  const [zonesPaused, setZonesPaused] = useState(false);
+  const zonesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
     () => () => {
       if (singleTapTimer.current) clearTimeout(singleTapTimer.current);
       if (flashTimer.current) clearTimeout(flashTimer.current);
+      if (zonesTimer.current) clearTimeout(zonesTimer.current);
     },
     [],
   );
@@ -417,6 +428,11 @@ export function VideoPlayer({
       setTimeout(() => {
         if (document.activeElement === iframe.current) {
           container.current?.focus({ preventScroll: true });
+          // Someone is using the player's own controls; its menus (speed, quality)
+          // open over the double-tap zones, so let taps through to them for a while.
+          setZonesPaused(true);
+          if (zonesTimer.current) clearTimeout(zonesTimer.current);
+          zonesTimer.current = setTimeout(() => setZonesPaused(false), ZONES_PAUSE_MS);
         }
       }, 0);
     };
@@ -527,7 +543,10 @@ export function VideoPlayer({
               <div
                 key={side}
                 onClick={() => onSideTap(side)}
-                className="pointer-events-auto relative h-full w-[30%] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]"
+                className={cn(
+                  "pointer-events-auto relative h-full w-[30%] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]",
+                  zonesPaused && "pointer-events-none",
+                )}
               >
                 {skipFlash?.side === side ? (
                   <div
@@ -617,7 +636,7 @@ export function VideoPlayer({
           ) : null}
         </div>
         <div className="flex items-center gap-2">
-          {playback?.kind === "file" ? (
+          {playback ? (
             <label className="flex items-center gap-2 text-sm font-bold">
               Speed
               <select
