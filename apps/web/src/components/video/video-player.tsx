@@ -421,13 +421,14 @@ export function VideoPlayer({
   }, [canFullscreen, playback, skip, togglePlay]);
 
   // Clicking the video moves keyboard focus into the iframe, where the page can't see
-  // keys. Take focus back so the shortcuts keep working after a click.
+  // keys. Taking focus straight back would close the player's own menus (its ⋯ settings
+  // menu shuts as soon as the iframe loses focus), so focus is only taken back once the
+  // pointer leaves the video, and the page's shortcuts work again from there.
   useEffect(() => {
     if (playback?.kind !== "iframe") return;
-    const reclaim = () => {
+    const onBlur = () => {
       setTimeout(() => {
         if (document.activeElement === iframe.current) {
-          container.current?.focus({ preventScroll: true });
           // Someone is using the player's own controls; its menus (speed, quality)
           // open over the double-tap zones, so let taps through to them for a while.
           setZonesPaused(true);
@@ -436,8 +437,19 @@ export function VideoPlayer({
         }
       }, 0);
     };
-    window.addEventListener("blur", reclaim);
-    return () => window.removeEventListener("blur", reclaim);
+    const box = container.current;
+    const onLeave = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      if (document.activeElement === iframe.current) {
+        container.current?.focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener("blur", onBlur);
+    box?.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      box?.removeEventListener("pointerleave", onLeave);
+    };
   }, [playback?.kind]);
 
   useEffect(() => {

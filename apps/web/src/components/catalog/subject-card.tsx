@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, History } from "lucide-react";
 import { IntentLink as Link } from "@/components/intent-link";
 import type { CSSProperties, PointerEvent } from "react";
 import { pluralize } from "@/lib/format";
@@ -31,6 +31,7 @@ export function SubjectCard({
   icon,
   tone,
   index,
+  meta,
 }: {
   href: string;
   name: string;
@@ -38,11 +39,14 @@ export function SubjectCard({
   moduleCount: number;
   /** Numbers of this subject's free modules. */
   freeModules?: number[];
-  icon: SubjectIcon;
+  /** A subject's icon, or "pyq" for the PYQ papers card. */
+  icon: SubjectIcon | "pyq";
   tone: SubjectTone;
   index: number;
+  /** Shown at the bottom instead of the module count. */
+  meta?: string;
 }) {
-  const Icon = SUBJECT_ICON[icon];
+  const Icon = icon === "pyq" ? History : SUBJECT_ICON[icon];
   const { tile, color, ink } = SUBJECT_TONE[tone];
 
   return (
@@ -84,7 +88,9 @@ export function SubjectCard({
         <span className="mt-2 line-clamp-2 text-sm text-muted-foreground">{description}</span>
       ) : null}
       <span className="mt-auto pt-4 text-sm font-bold">
-        {moduleCount > 0 ? (
+        {meta ? (
+          meta
+        ) : moduleCount > 0 ? (
           <span className="flex flex-wrap items-center gap-2">
             {pluralize(moduleCount, "module")}
             {freeModules.length > 0 ? (
