@@ -105,7 +105,7 @@ export function VideoPlayer({
 
   // ---- Playback URL ---------------------------------------------------------
   // Open the connection to Bunny's player while the signed URL is still being fetched.
-  preconnect("https://iframe.mediadelivery.net");
+  preconnect("https://player.mediadelivery.net");
   useEffect(() => {
     let cancelled = false;
     void fetchPlayback(video.id).then((result) => !cancelled && setLoad(result));

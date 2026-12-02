@@ -27,7 +27,9 @@ export interface BunnyConfig {
 }
 
 const API = "https://video.bunnycdn.com";
-const EMBED = "https://iframe.mediadelivery.net/embed";
+// The current Bunny player. The legacy iframe.mediadelivery.net player ignores
+// player.js setPlaybackRate, so the speed picker under the video did nothing there.
+const EMBED = "https://player.mediadelivery.net/embed";
 
 /** Bunny video status codes → Modulr processing_status. */
 export function mapBunnyStatus(code: number): ProcessingStatus {
