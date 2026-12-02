@@ -1078,6 +1078,7 @@ export type Database = {
           id: string;
           is_published: boolean;
           name: string;
+          pyq_pdf_path: string | null;
           semester: number;
           sort_order: number;
           syllabus_version_id: string;
@@ -1092,6 +1093,7 @@ export type Database = {
           id?: string;
           is_published?: boolean;
           name: string;
+          pyq_pdf_path?: string | null;
           semester: number;
           sort_order?: number;
           syllabus_version_id: string;
@@ -1105,6 +1107,7 @@ export type Database = {
           id?: string;
           is_published?: boolean;
           name?: string;
+          pyq_pdf_path?: string | null;
           semester?: number;
           sort_order?: number;
           syllabus_version_id?: string;
