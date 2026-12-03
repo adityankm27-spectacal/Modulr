@@ -1,4 +1,3 @@
-import { readSymbols } from "@modulr/shared";
 import { Eye, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +7,6 @@ import { RenameModule } from "@/components/admin/rename-module";
 import { AdminSection, Breadcrumbs, Disclosure, EmptyState } from "@/components/admin/admin-ui";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { FlagToggle } from "@/components/admin/flag-toggle";
-import { FormulaCardFields } from "@/components/admin/formula-card-fields";
 import { MarkdownEditor } from "@/components/admin/markdown-editor";
 import { PdfSlot } from "@/components/admin/pdf-slot";
 import { SlideUpload } from "@/components/admin/slide-upload";
@@ -16,13 +14,11 @@ import { SortableList } from "@/components/admin/sortable-list";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
-  deleteContent,
   deleteModule,
   removeSlide,
   renameSlide,
   saveCodeProgram,
   saveDocument,
-  saveFormulaCard,
   saveModule,
 } from "@/lib/admin/actions";
 import { getModuleAdmin, getModuleContentAdmin } from "@/lib/admin/queries";
@@ -180,74 +176,6 @@ export default async function ModuleEditorPage({
 
       {tab === "formulas" ? (
         <>
-          <AdminSection
-            title="Formula cards"
-            description="Each card: the formula, what every symbol means, and when to use it."
-          >
-            {content.cards.length === 0 ? (
-              <EmptyState>No formula cards yet.</EmptyState>
-            ) : (
-              <SortableList
-                table="formula_cards"
-                items={content.cards.map((card) => ({
-                  id: card.id,
-                  label: card.title,
-                  content: (
-                    <div className="space-y-2 pr-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold">{card.title}</span>
-                        <FlagToggle
-                          table="formula_cards"
-                          id={card.id}
-                          value={card.is_published}
-                          label={card.title}
-                        />
-                      </div>
-                      <code className="block truncate font-mono text-xs text-muted-foreground">
-                        {card.formula_latex}
-                      </code>
-                      <div className="flex flex-wrap items-start gap-1">
-                        <Disclosure summary="Edit">
-                          <ActionForm action={saveFormulaCard}>
-                            <input type="hidden" name="id" value={card.id} />
-                            <input type="hidden" name="module_id" value={mod.id} />
-                            <FormulaCardFields
-                              defaults={{
-                                title: card.title,
-                                formula_latex: card.formula_latex,
-                                symbols: readSymbols(card.symbols),
-                                when_to_use: card.when_to_use,
-                                is_published: card.is_published,
-                              }}
-                            />
-                          </ActionForm>
-                        </Disclosure>
-                        <DeleteButton
-                          action={deleteContent}
-                          fields={{ table: "formula_cards", id: card.id }}
-                          what={`“${card.title}”`}
-                        />
-                      </div>
-                    </div>
-                  ),
-                }))}
-              />
-            )}
-            <Disclosure
-              defaultOpen={content.cards.length === 0}
-              summary={
-                <>
-                  <Plus className="size-4" aria-hidden="true" /> Add formula card
-                </>
-              }
-            >
-              <ActionForm action={saveFormulaCard} submitLabel="Add card" resetOnSuccess>
-                <input type="hidden" name="module_id" value={mod.id} />
-                <FormulaCardFields />
-              </ActionForm>
-            </Disclosure>
-          </AdminSection>
-
           <AdminSection
             title="Formula sheet"
             description="Upload a formula-sheet PDF (shown above the cards), or write free-form notes shown under the cards."
