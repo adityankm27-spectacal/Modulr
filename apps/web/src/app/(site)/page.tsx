@@ -2,7 +2,6 @@ import {
   ArrowRight,
   BookOpenCheck,
   FileText,
-  History,
   MessageCircleQuestion,
   PlayCircle,
   Sigma,
@@ -43,12 +42,6 @@ const INSIDE = [
     tone: "bg-periwinkle text-ink",
   },
   {
-    icon: History,
-    title: "Solved PYQs",
-    body: "Previous-year questions with full answers, by marks and exam session.",
-    tone: "bg-mint text-ink",
-  },
-  {
     icon: Star,
     title: "Important questions",
     body: "The questions that keep coming back, ranked by how often they appear.",
@@ -84,8 +77,8 @@ const HERO_BARS = [
     depth: -24,
   },
   {
-    icon: History,
-    label: "Solved PYQs",
+    icon: Star,
+    label: "Important questions",
     bar: "bg-cobalt text-white",
     chip: "bg-sunflower text-ink",
     offset: "",
@@ -100,7 +93,7 @@ const TICKER = [
   "Animated videos",
   "One-page notes",
   "Formula sheets",
-  "Solved PYQs",
+  "Important questions",
   "Viva prep",
   "Cancel any time",
 ];
@@ -113,7 +106,7 @@ const STEPS = [
   },
   {
     title: "Revise like a topper",
-    body: "Practise solved PYQs and important questions before exams.",
+    body: "Practise important questions and viva prep before exams.",
   },
 ];
 
@@ -169,7 +162,7 @@ export default async function LandingPage() {
               </span>
             </h1>
             <p className="mt-8 max-w-xl text-lg text-muted-foreground motion-safe:animate-rise motion-safe:[animation-delay:340ms]">
-              Animated explainers, one-page notes, formula sheets and solved PYQs for every module
+              Animated explainers, one-page notes, formula sheets and important questions for every module
               of your syllabus. Everything you need for exams, in one place.
             </p>
             <div className="mt-9 flex flex-col gap-4 motion-safe:animate-rise motion-safe:[animation-delay:460ms] sm:flex-row">

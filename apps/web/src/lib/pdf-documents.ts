@@ -1,5 +1,3 @@
-import type { QuestionKind } from "@modulr/shared";
-
 /**
  * Every module tab that can show an uploaded PDF, stored as one `documents` row per
  * module and kind (documents_one_per_kind). Short notes and formula sheets also have
@@ -8,7 +6,6 @@ import type { QuestionKind } from "@modulr/shared";
 export const PDF_DOCUMENT_KINDS = [
   "short_notes",
   "formula_sheet",
-  "pyq_sheet",
   "important_sheet",
   "viva_sheet",
   "code_sheet",
@@ -16,8 +13,7 @@ export const PDF_DOCUMENT_KINDS = [
 export type PdfDocumentKind = (typeof PDF_DOCUMENT_KINDS)[number];
 
 /** The PDF sheet shown on each question tab. */
-export const QUESTION_SHEET_KIND: Record<QuestionKind, PdfDocumentKind> = {
-  pyq: "pyq_sheet",
+export const QUESTION_SHEET_KIND: Record<"important" | "viva", PdfDocumentKind> = {
   important: "important_sheet",
   viva: "viva_sheet",
 };
@@ -26,7 +22,6 @@ export const QUESTION_SHEET_KIND: Record<QuestionKind, PdfDocumentKind> = {
 export const PDF_LABELS: Record<PdfDocumentKind, string> = {
   short_notes: "Short notes",
   formula_sheet: "Formula sheet",
-  pyq_sheet: "PYQ paper",
   important_sheet: "Important questions",
   viva_sheet: "Viva questions",
   code_sheet: "Code PDF",

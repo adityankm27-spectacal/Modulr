@@ -16,14 +16,14 @@ describe("validateQuestionImport", () => {
     const result = run(
       [
         "Kind,Module,Question,Answer,Marks,Sessions,Frequency",
-        'pyq,2,"Explain $x^2$, briefly",Because.,5,May 2024; Dec 2023,',
-        "important,,Cross-module question,Answer,10,,very frequent",
+        'important,2,"Explain $x^2$, briefly",Because.,5,May 2024; Dec 2023,',
+        "viva,,Cross-module question,Answer,10,,very frequent",
       ].join("\n"),
     );
     expect(result.fileErrors).toEqual([]);
     expect(result.validCount).toBe(2);
     expect(result.rows[0]?.value).toEqual({
-      kind: "pyq",
+      kind: "important",
       module_id: "m2",
       question_md: "Explain $x^2$, briefly",
       answer_md: "Because.",
@@ -44,7 +44,7 @@ describe("validateQuestionImport", () => {
     const result = run("kind,module,question,answer,marks,frequency\nquiz,9,,,abc,often");
     expect(result.validCount).toBe(0);
     expect(result.rows[0]?.errors).toEqual([
-      "kind must be one of pyq, important, viva.",
+      "kind must be one of important, viva.",
       "question is empty.",
       "answer is empty.",
       "module 9 doesn't exist in this subject.",
@@ -56,7 +56,7 @@ describe("validateQuestionImport", () => {
 
   it("catches duplicates in the file and against existing questions", () => {
     const result = run(
-      "kind,question,answer\nviva,what is an algorithm?,A\npyq,Q one,A\npyq,Q  ONE,A\nviva,Q one,A",
+      "kind,question,answer\nviva,what is an algorithm?,A\nimportant,Q one,A\nimportant,Q  ONE,A\nviva,Q one,A",
     );
     expect(result.rows.map((r) => r.errors)).toEqual([
       ["This question already exists in the subject."],

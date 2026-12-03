@@ -240,18 +240,6 @@ export default async function HomePage() {
                     </li>
                   );
                 })}
-                <li>
-                  <SubjectCard
-                    href="/pyqs"
-                    name="PYQs"
-                    description={null}
-                    moduleCount={0}
-                    icon="pyq"
-                    tone="periwinkle"
-                    index={subjects.length}
-                    meta={`Past papers · ${pluralize(subjects.length, "subject")}`}
-                  />
-                </li>
               </ul>
             )}
           </section>

@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { getModuleAdmin } from "@/lib/admin/queries";
 import { getViewer } from "@/lib/auth";
 import { parseModuleTab } from "@/lib/module-tabs";
-import { parseQuestionFilters } from "@/lib/questions";
 import { isUuid } from "@/lib/validation";
 import { adminMetadata } from "@/lib/admin/metadata";
 
@@ -21,8 +20,6 @@ export default async function ModulePreviewPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     tab?: string;
-    marks?: string;
-    session?: string;
     v?: string;
     p?: string;
     s?: string;
@@ -70,7 +67,6 @@ export default async function ModulePreviewPage({
         subjectId={mod.subject_id}
         tab={tab}
         basePath={basePath}
-        filters={parseQuestionFilters(query)}
         drafts
         viewer={
           viewer

@@ -210,7 +210,7 @@ export const questionSchema = z.object({
   id: optionalId,
   subject_id: id,
   module_id: optionalId,
-  kind: z.enum(["pyq", "important", "viva"], { error: "Choose a type." }),
+  kind: z.enum(["important", "viva"], { error: "Choose a type." }),
   question_md: text("Question", 5000).refine(hasImageAlts, IMAGE_ALT_MESSAGE),
   answer_md: z
     .string()

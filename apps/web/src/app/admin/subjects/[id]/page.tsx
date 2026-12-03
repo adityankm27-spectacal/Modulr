@@ -11,7 +11,6 @@ import {
 import { AdminSection, Breadcrumbs, Disclosure, EmptyState } from "@/components/admin/admin-ui";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { FlagToggle } from "@/components/admin/flag-toggle";
-import { PdfUpload } from "@/components/admin/pdf-upload";
 import { RenameModule } from "@/components/admin/rename-module";
 import { SortableList } from "@/components/admin/sortable-list";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +18,6 @@ import { buttonVariants } from "@/components/ui/button";
 import {
   addPracticals,
   deleteSubject,
-  removeSubjectPyqPdf,
   savePractical,
   saveModule,
   saveSubject,
@@ -90,29 +88,6 @@ export default async function SubjectAdminPage({ params }: { params: Promise<{ i
           {subject.code} · Semester {subject.semester}
         </p>
       </div>
-
-      <AdminSection
-        title="PYQ paper"
-        description="One PDF of previous-year papers for the whole subject. Any signed-in student opens it from PYQs on their home page, no plan needed."
-      >
-        <div className="space-y-3">
-          <PdfUpload
-            subjectId={subject.id}
-            hasPdf={Boolean(subject.pyq_pdf_path)}
-            hint="No PYQ paper yet. Students see this subject as Coming soon under PYQs."
-          />
-          {subject.pyq_pdf_path ? (
-            <ActionForm
-              action={removeSubjectPyqPdf}
-              submitLabel="Remove PDF"
-              submitVariant="outline"
-              confirm="Remove the PYQ paper? Students will no longer see it."
-            >
-              <input type="hidden" name="id" value={subject.id} />
-            </ActionForm>
-          ) : null}
-        </div>
-      </AdminSection>
 
       <AdminSection
         title="Modules"

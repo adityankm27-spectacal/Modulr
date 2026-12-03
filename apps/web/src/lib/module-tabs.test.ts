@@ -12,10 +12,8 @@ const counts: ModuleCounts = {
   has_short_notes: true,
   has_formula_sheet: true,
   formula_cards: 2,
-  pyqs: 3,
   important_questions: 3,
   viva_questions: 1,
-  has_pyq_sheet: false,
   has_important_sheet: false,
   has_viva_sheet: false,
   slides: 0,
@@ -28,10 +26,8 @@ const empty: ModuleCounts = {
   has_short_notes: false,
   has_formula_sheet: false,
   formula_cards: 0,
-  pyqs: 0,
   important_questions: 0,
   viva_questions: 0,
-  has_pyq_sheet: false,
   has_important_sheet: false,
   has_viva_sheet: false,
   slides: 0,
@@ -41,7 +37,8 @@ const empty: ModuleCounts = {
 
 describe("parseModuleTab", () => {
   it("accepts known tabs and defaults to videos", () => {
-    expect(parseModuleTab("pyqs")).toBe("pyqs");
+    expect(parseModuleTab("important")).toBe("important");
+    expect(parseModuleTab("pyqs")).toBe("videos");
     expect(parseModuleTab(["viva", "notes"])).toBe("viva");
     expect(parseModuleTab("nope")).toBe("videos");
     expect(parseModuleTab(undefined)).toBe("videos");
@@ -67,15 +64,14 @@ describe("tabCount", () => {
     expect(tabCount("formulas", counts)).toBe(2);
     expect(tabCount("formulas", { ...counts, formula_cards: 0 })).toBe(1);
     expect(tabCount("viva", counts)).toBe(1);
-    expect(tabCount("pyqs", undefined)).toBe(0);
+    expect(tabCount("viva", undefined)).toBe(0);
     expect(tabCount("slides", { ...counts, slides: 3 })).toBe(3);
     expect(tabCount("code", { ...counts, code_programs: 4 })).toBe(4);
     expect(tabCount("code", { ...counts, code_programs: 4, has_code_sheet: true })).toBe(5);
   });
 
   it("counts a PDF question sheet as content on its tab", () => {
-    expect(tabCount("pyqs", { ...empty, has_pyq_sheet: true })).toBe(1);
-    expect(tabCount("pyqs", { ...counts, has_pyq_sheet: true })).toBe(4);
+    expect(tabCount("important", { ...counts, has_important_sheet: true })).toBe(4);
     expect(tabCount("important", { ...empty, has_important_sheet: true })).toBe(1);
     expect(tabCount("viva", { ...empty, has_viva_sheet: true })).toBe(1);
   });
@@ -83,7 +79,7 @@ describe("tabCount", () => {
 
 describe("countsSummary", () => {
   it("summarises what a module contains", () => {
-    expect(countsSummary(counts)).toBe("2 videos · Notes · Formulas · 3 PYQs · 4 more Qs");
+    expect(countsSummary(counts)).toBe("2 videos · Notes · Formulas · 4 Qs");
   });
 
   it("says coming soon for empty modules", () => {
@@ -92,8 +88,6 @@ describe("countsSummary", () => {
   });
 
   it("mentions question PDFs when there are no question rows", () => {
-    expect(countsSummary({ ...empty, has_pyq_sheet: true, has_viva_sheet: true })).toBe(
-      "PYQs · More Qs",
-    );
+    expect(countsSummary({ ...empty, has_viva_sheet: true })).toBe("Qs");
   });
 });

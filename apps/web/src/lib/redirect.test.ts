@@ -4,7 +4,7 @@ import { safeNextPath, signInPath } from "./redirect";
 describe("safeNextPath", () => {
   it.each([
     ["/home", "/home"],
-    ["/subjects/abc?tab=pyqs", "/subjects/abc?tab=pyqs"],
+    ["/subjects/abc?tab=viva", "/subjects/abc?tab=viva"],
     ["/pricing#faq", "/pricing#faq"],
   ])("keeps on-site path %s", (input, expected) => {
     expect(safeNextPath(input)).toBe(expected);

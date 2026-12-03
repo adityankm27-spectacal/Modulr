@@ -123,35 +123,6 @@ export const getSubjectsForSemester = cache(
   ),
 );
 
-/** A semester's published subjects with their PYQ paper, if one is attached. */
-export async function getPyqSubjects(syllabusVersionId: string, semester: number) {
-  const supabase = await createClient();
-  return rows(
-    await supabase
-      .from("subjects")
-      .select("id, name, code, pyq_pdf_path, updated_at")
-      .eq("syllabus_version_id", syllabusVersionId)
-      .eq("semester", semester)
-      .eq("is_published", true)
-      .order("sort_order"),
-    "subjects",
-  );
-}
-
-/** One published subject's PYQ paper path (null if none). */
-export async function getSubjectPyq(subjectId: string) {
-  const supabase = await createClient();
-  return maybe(
-    await supabase
-      .from("subjects")
-      .select("id, name, pyq_pdf_path")
-      .eq("id", subjectId)
-      .eq("is_published", true)
-      .maybeSingle(),
-    "subject",
-  );
-}
-
 /** Every published subject with its syllabus context, for the public index and sitemap. */
 export async function getPublishedSubjects() {
   const supabase = await createClient();
@@ -411,7 +382,7 @@ export async function getFormulaCards(moduleId: string, { drafts = false }: Cont
 
 export async function getQuestions(
   moduleId: string,
-  kind: "pyq" | "important" | "viva",
+  kind: "important" | "viva",
   { drafts = false }: ContentOptions = {},
 ) {
   const supabase = await createClient();
@@ -428,7 +399,7 @@ export async function getQuestions(
 /** Questions that span several modules of a subject (module_id is null). Paid-only via RLS. */
 export async function getCrossModuleQuestions(
   subjectId: string,
-  kind: "pyq" | "important" | "viva",
+  kind: "important" | "viva",
   { drafts = false }: ContentOptions = {},
 ) {
   const supabase = await createClient();

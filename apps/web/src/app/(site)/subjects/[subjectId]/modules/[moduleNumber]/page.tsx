@@ -20,7 +20,6 @@ import {
 } from "@/lib/catalog";
 import { InstantModuleTabs } from "@/components/catalog/instant-module-tabs";
 import { moduleTabs, parseModuleTab } from "@/lib/module-tabs";
-import { parseQuestionFilters } from "@/lib/questions";
 import { parseSplit } from "@/lib/split-view";
 import { isUuid } from "@/lib/validation";
 
@@ -45,7 +44,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!data) return { title: "Module not found" };
   return {
     title: `${data.current.title} · ${data.subject.name}`,
-    description: `Module ${data.current.number} of ${data.subject.name}: videos, short notes, formulas, PYQs, important questions and viva prep.`,
+    description: `Module ${data.current.number} of ${data.subject.name}: videos, short notes, formulas, important questions and viva prep.`,
   };
 }
 
@@ -56,8 +55,6 @@ export default async function ModulePage({
   params: Params;
   searchParams: Promise<{
     tab?: string | string[];
-    marks?: string | string[];
-    session?: string | string[];
     v?: string | string[];
     autoplay?: string | string[];
     p?: string | string[];
@@ -72,7 +69,6 @@ export default async function ModulePage({
   const query = await searchParams;
   const hasCodeTab = subject.has_code_tab;
   const tab = parseModuleTab(query.tab, { hasCodeTab });
-  const filters = parseQuestionFilters(query);
   const basePath = `/subjects/${subject.id}/modules/${current.number}`;
   const returnTo = tab === "videos" ? basePath : `${basePath}?tab=${tab}`;
 
@@ -142,9 +138,9 @@ export default async function ModulePage({
       {lock.kind === "open" ? (
         // Every tab's content is sent with the page, each streaming in on its own, so
         // switching tabs happens in the browser with no wait. A new key per server render
-        // (a filter, a chosen video or program) resets the open tab to the URL's.
+        // (a chosen video or program) resets the open tab to the URL's.
         <InstantModuleTabs
-          key={[tab, query.v, query.p, query.s, query.marks, query.session].join(":")}
+          key={[tab, query.v, query.p, query.s].join(":")}
           basePath={basePath}
           initialTab={tab}
           counts={moduleCounts}
@@ -159,7 +155,6 @@ export default async function ModulePage({
                   subjectId={subject.id}
                   tab="slides"
                   basePath={basePath}
-                  filters={filters}
                   viewer={contentViewer}
                   selectedSlideId={typeof query.s === "string" ? query.s : undefined}
                   slidesHref={`${basePath}?tab=notes&split=1`}
@@ -176,7 +171,6 @@ export default async function ModulePage({
                   subjectId={subject.id}
                   tab={id}
                   basePath={basePath}
-                  filters={filters}
                   viewer={contentViewer}
                   // A chosen video or program belongs to the tab it was picked on.
                   selectedVideoId={id === tab && typeof query.v === "string" ? query.v : undefined}

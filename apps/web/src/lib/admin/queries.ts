@@ -74,7 +74,7 @@ export async function getSubjectAdmin(id: string) {
     supabase
       .from("subjects")
       .select(
-        "id, code, name, description, semester, is_published, has_code_tab, pyq_pdf_path, syllabus_version_id, syllabus_versions!inner(id, label, branches!inner(name))",
+        "id, code, name, description, semester, is_published, has_code_tab, syllabus_version_id, syllabus_versions!inner(id, label, branches!inner(name))",
       )
       .eq("id", id)
       .maybeSingle(),

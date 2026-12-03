@@ -22,7 +22,7 @@ export function faqItems(
       : []),
     {
       q: "What do I get with a subscription?",
-      a: "Every module of every subject: animated explainer videos, one-page notes, formula sheets, solved PYQs, important questions and viva prep.",
+      a: "Every module of every subject: animated explainer videos, one-page notes, formula sheets, important questions and viva prep.",
     },
     {
       q: "How much does it cost?",

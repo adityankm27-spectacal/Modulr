@@ -3,7 +3,6 @@
 import {
   CodeXml,
   FileText,
-  History,
   MessageCircleQuestion,
   PlayCircle,
   Presentation,
@@ -23,7 +22,6 @@ const ICONS: Record<ModuleTabId, typeof PlayCircle> = {
   notes: FileText,
   slides: Presentation,
   formulas: Sigma,
-  pyqs: History,
   important: Star,
   viva: MessageCircleQuestion,
 };

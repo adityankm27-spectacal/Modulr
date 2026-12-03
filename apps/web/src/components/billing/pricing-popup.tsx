@@ -2,13 +2,13 @@
 
 import {
   Clapperboard,
-  History,
   Mic,
   NotebookText,
   RefreshCcw,
   ShieldCheck,
   Sigma,
   Smartphone,
+  Star,
   X,
 } from "lucide-react";
 import { IntentLink as Link } from "@/components/intent-link";
@@ -20,7 +20,7 @@ const HIGHLIGHTS = [
   { icon: Clapperboard, label: "Animated videos", tint: "bg-sunflower" },
   { icon: NotebookText, label: "One-page notes", tint: "bg-mint" },
   { icon: Sigma, label: "Formula sheets", tint: "bg-pink" },
-  { icon: History, label: "Solved PYQs", tint: "bg-periwinkle text-white" },
+  { icon: Star, label: "Important questions", tint: "bg-periwinkle text-white" },
   { icon: Mic, label: "Viva prep", tint: "bg-orange" },
 ] as const;
 
