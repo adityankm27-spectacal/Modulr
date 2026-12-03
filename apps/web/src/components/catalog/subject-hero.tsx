@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { BannerSnow, SantaHat, SnowDrift } from "@/components/festive/christmas";
+import { PeekingSanta } from "@/components/festive/peeking-santa";
 import { PointerArea } from "@/components/motion/pointer-area";
 import type { SubjectIcon, SubjectTone } from "@/lib/subject-style";
 import { SUBJECT_ICON, SUBJECT_TONE } from "./subject-visuals";
@@ -13,6 +14,7 @@ export function SubjectHero({
   description,
   chips,
   festive = false,
+  santaMessage = "Ho ho ho! Happy revising",
 }: {
   icon: SubjectIcon;
   tone: SubjectTone;
@@ -22,6 +24,8 @@ export function SubjectHero({
   chips: ReactNode[];
   /** Christmas theme: snow and a Santa hat on the subject sticker. */
   festive?: boolean;
+  /** What the peeking Santa says when tapped. */
+  santaMessage?: string;
 }) {
   const Icon = SUBJECT_ICON[icon];
   const { color, text } = SUBJECT_TONE[tone];
@@ -78,7 +82,7 @@ export function SubjectHero({
       </div>
 
       {chips.length > 0 ? (
-        <ul className="mt-6 flex flex-wrap gap-3 motion-safe:animate-rise motion-safe:[animation-delay:240ms]">
+        <ul className="mt-6 flex flex-wrap gap-3 pr-20 sm:pr-32 motion-safe:animate-rise motion-safe:[animation-delay:240ms]">
           {chips.map((chip, i) => (
             <li
               key={i}
@@ -89,6 +93,7 @@ export function SubjectHero({
           ))}
         </ul>
       ) : null}
+      {festive ? <PeekingSanta message={santaMessage} /> : null}
     </PointerArea>
   );
 }
