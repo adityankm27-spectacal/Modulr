@@ -145,6 +145,16 @@ export default async function ModuleEditorPage({
         <AdminSection
           title="Short notes"
           description="One page per module. Use callouts generously: memory tricks are a core feature."
+          actions={
+            notes ? (
+              <FlagToggle
+                table="documents"
+                id={notes.id}
+                value={notes.is_published}
+                label="Short notes"
+              />
+            ) : null
+          }
         >
           <PdfSlot
             moduleId={mod.id}
@@ -168,11 +178,6 @@ export default async function ModuleEditorPage({
               label="Notes"
               defaultValue={notes?.content_md ?? ""}
               rows={24}
-            />
-            <CheckboxField
-              name="is_published"
-              label="Published"
-              defaultChecked={notes?.is_published ?? false}
             />
           </ActionForm>
         </AdminSection>
@@ -251,6 +256,16 @@ export default async function ModuleEditorPage({
           <AdminSection
             title="Formula sheet"
             description="Upload a formula-sheet PDF (shown above the cards), or write free-form notes shown under the cards."
+            actions={
+              sheet ? (
+                <FlagToggle
+                  table="documents"
+                  id={sheet.id}
+                  value={sheet.is_published}
+                  label="Formula sheet"
+                />
+              ) : null
+            }
           >
             <PdfSlot
               moduleId={mod.id}
@@ -274,11 +289,6 @@ export default async function ModuleEditorPage({
                 label="Formula sheet"
                 defaultValue={sheet?.content_md ?? ""}
                 rows={12}
-              />
-              <CheckboxField
-                name="is_published"
-                label="Published"
-                defaultChecked={sheet?.is_published ?? false}
               />
             </ActionForm>
           </AdminSection>

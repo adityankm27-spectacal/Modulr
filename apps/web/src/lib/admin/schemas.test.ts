@@ -134,7 +134,7 @@ describe("other content schemas accept unticked checkboxes", () => {
         content_md: "x",
         version: "3",
       }),
-    ).toMatchObject({ version: 3, is_published: false });
+    ).toMatchObject({ version: 3 });
   });
 
   it("video parses duration and chapters, and reports bad chapters", () => {
