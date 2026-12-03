@@ -693,6 +693,11 @@ async function removePdfFile(supabase: Supabase, path: string | null | undefined
     .select("id", { count: "exact", head: true })
     .eq("pdf_path", path);
   if (programs) return;
+  const { count: subjects } = await supabase
+    .from("subjects")
+    .select("id", { count: "exact", head: true })
+    .eq("pyq_pdf_path", path);
+  if (subjects) return;
   await supabase.storage.from("notes").remove([path]);
 }
 
@@ -798,6 +803,54 @@ export async function removeProgramPdf(_: ActionState, form: FormData) {
     check((await supabase.from("code_programs").update({ pdf_path: null }).eq("id", id)).error);
     await removePdfFile(supabase, program.pdf_path);
     return "PDF removed.";
+  });
+}
+
+const subjectPyqAttach = z.object({
+  subjectId: z.uuid(),
+  // Uploaded by the admin's browser to notes/subjects/<subject id>/<random uuid>.pdf.
+  path: z.string().regex(/^subjects\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/, "Invalid file path."),
+});
+
+/** Called after the browser uploaded a PDF: makes it this subject's PYQ paper. */
+export async function attachSubjectPyqPdf(
+  input: z.infer<typeof subjectPyqAttach>,
+): Promise<ActionState> {
+  return runAdminAction(input, subjectPyqAttach, async ({ subjectId, path }, supabase) => {
+    if (!path.startsWith(`subjects/${subjectId}/`))
+      throw new AdminError("That file belongs to another subject.");
+    const { data: subject, error } = await supabase
+      .from("subjects")
+      .select("pyq_pdf_path, is_published")
+      .eq("id", subjectId)
+      .maybeSingle();
+    check(error);
+    if (!subject) throw new AdminError("Subject not found. Reload the page.");
+    check(
+      (await supabase.from("subjects").update({ pyq_pdf_path: path }).eq("id", subjectId)).error,
+    );
+    if (subject.pyq_pdf_path && subject.pyq_pdf_path !== path) {
+      await removePdfFile(supabase, subject.pyq_pdf_path);
+    }
+    return subject.is_published
+      ? "PYQ paper attached. Students see it under PYQs on their home page."
+      : "PYQ paper attached. Students will see it once the subject is published.";
+  });
+}
+
+/** Removes a subject's PYQ paper and deletes the file. */
+export async function removeSubjectPyqPdf(_: ActionState, form: FormData) {
+  return runAdminAction(form, idSchema, async ({ id }, supabase) => {
+    const { data: subject, error } = await supabase
+      .from("subjects")
+      .select("pyq_pdf_path")
+      .eq("id", id)
+      .maybeSingle();
+    check(error);
+    if (!subject) throw new AdminError("Subject not found. Reload the page.");
+    check((await supabase.from("subjects").update({ pyq_pdf_path: null }).eq("id", id)).error);
+    await removePdfFile(supabase, subject.pyq_pdf_path);
+    return "PYQ paper removed.";
   });
 }
 

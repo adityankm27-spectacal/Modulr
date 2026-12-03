@@ -4,7 +4,7 @@ import { CheckCircle2, FileText, Loader2, TriangleAlert, Upload } from "lucide-r
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { attachPdf, attachProgramPdf } from "@/lib/admin/actions";
+import { attachPdf, attachProgramPdf, attachSubjectPyqPdf } from "@/lib/admin/actions";
 import type { PdfDocumentKind } from "@/lib/pdf-documents";
 import { createClient } from "@/lib/supabase/client";
 
@@ -20,20 +20,24 @@ type Phase =
 /**
  * Uploads a PDF straight from the admin's browser to the private `notes` bucket
  * (storage policy: admins only), then attaches it to the module's document of `kind`,
- * or, with `programId`, to that code program.
+ * or, with `programId`, to that code program, or, with `subjectId`, as that subject's
+ * PYQ paper.
  */
 export function PdfUpload({
   moduleId,
   kind,
   programId,
+  subjectId,
   title,
   hasPdf,
   hint,
 }: {
-  moduleId: string;
+  /** Not needed with `subjectId`. */
+  moduleId?: string;
   /** The module document to attach to, unless `programId` is given. */
   kind?: PdfDocumentKind;
   programId?: string;
+  subjectId?: string;
   title?: string;
   hasPdf: boolean;
   /** What students see, shown while no PDF is attached. */
@@ -53,7 +57,12 @@ export function PdfUpload({
       return;
     }
     setPhase({ kind: "uploading" });
-    const path = `${moduleId}/${crypto.randomUUID()}.pdf`;
+    const folder = subjectId ? `subjects/${subjectId}` : moduleId;
+    if (!folder) {
+      setPhase({ kind: "error", message: "Nothing to attach the PDF to." });
+      return;
+    }
+    const path = `${folder}/${crypto.randomUUID()}.pdf`;
     const { error } = await createClient()
       .storage.from("notes")
       .upload(path, file, { contentType: "application/pdf", upsert: false });
@@ -61,11 +70,13 @@ export function PdfUpload({
       setPhase({ kind: "error", message: `Upload failed: ${error.message}` });
       return;
     }
-    const result = programId
-      ? await attachProgramPdf({ programId, path })
-      : kind && title
-        ? await attachPdf({ moduleId, kind, path, title })
-        : { status: "error" as const, message: "Nothing to attach the PDF to." };
+    const result = subjectId
+      ? await attachSubjectPyqPdf({ subjectId, path })
+      : programId
+        ? await attachProgramPdf({ programId, path })
+        : moduleId && kind && title
+          ? await attachPdf({ moduleId, kind, path, title })
+          : { status: "error" as const, message: "Nothing to attach the PDF to." };
     if (result.status === "error") {
       setPhase({ kind: "error", message: result.message ?? "Couldn't attach the PDF." });
       return;

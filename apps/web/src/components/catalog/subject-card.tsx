@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, History } from "lucide-react";
 import { GiftRibbon } from "@/components/festive/christmas";
 import { IntentLink as Link } from "@/components/intent-link";
 import type { CSSProperties, PointerEvent } from "react";
@@ -32,6 +32,7 @@ export function SubjectCard({
   icon,
   tone,
   index,
+  meta,
   festive = false,
 }: {
   href: string;
@@ -40,13 +41,16 @@ export function SubjectCard({
   moduleCount: number;
   /** Numbers of this subject's free modules. */
   freeModules?: number[];
-  icon: SubjectIcon;
+  /** A subject's icon, or "pyq" for the PYQ papers card. */
+  icon: SubjectIcon | "pyq";
   tone: SubjectTone;
   index: number;
+  /** Shown at the bottom instead of the module count. */
+  meta?: string;
   /** Gift-wrap the card for the Christmas theme. */
   festive?: boolean;
 }) {
-  const Icon = SUBJECT_ICON[icon];
+  const Icon = icon === "pyq" ? History : SUBJECT_ICON[icon];
   const { tile, color, ink } = SUBJECT_TONE[tone];
 
   return (
@@ -95,7 +99,9 @@ export function SubjectCard({
         </span>
       ) : null}
       <span className="mt-auto pt-4 text-sm font-bold">
-        {moduleCount > 0 ? (
+        {meta ? (
+          meta
+        ) : moduleCount > 0 ? (
           <span className="flex flex-wrap items-center gap-2">
             {pluralize(moduleCount, "module")}
             {freeModules.length > 0 ? (
