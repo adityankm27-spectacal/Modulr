@@ -92,6 +92,11 @@ export default async function SubjectPage({ params }: { params: Params }) {
           description={subject.description}
           chips={chips}
           festive={festive}
+          santaMessage={
+            freeNumbers.length > 0
+              ? `Ho ho ho! Module ${freeNumbers[0]} is on me`
+              : "Ho ho ho! Happy revising"
+          }
         />
       </div>
 
