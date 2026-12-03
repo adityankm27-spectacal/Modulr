@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { GiftRibbon } from "@/components/festive/christmas";
 import { IntentLink as Link } from "@/components/intent-link";
 import type { CSSProperties, PointerEvent } from "react";
 import { pluralize } from "@/lib/format";
@@ -31,6 +32,7 @@ export function SubjectCard({
   icon,
   tone,
   index,
+  festive = false,
 }: {
   href: string;
   name: string;
@@ -41,6 +43,8 @@ export function SubjectCard({
   icon: SubjectIcon;
   tone: SubjectTone;
   index: number;
+  /** Gift-wrap the card for the Christmas theme. */
+  festive?: boolean;
 }) {
   const Icon = SUBJECT_ICON[icon];
   const { tile, color, ink } = SUBJECT_TONE[tone];
@@ -64,6 +68,7 @@ export function SubjectCard({
             "radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--tone) 22%, transparent), transparent 70%)",
         }}
       />
+      {festive ? <GiftRibbon /> : null}
 
       <span className="flex items-start justify-between gap-3">
         <span
@@ -79,9 +84,15 @@ export function SubjectCard({
         </span>
       </span>
 
-      <span className="mt-6 font-display text-2xl font-black leading-tight">{name}</span>
+      <span
+        className={cn("mt-6 font-display text-2xl font-black leading-tight", festive && "pr-12")}
+      >
+        {name}
+      </span>
       {description ? (
-        <span className="mt-2 line-clamp-2 text-sm text-muted-foreground">{description}</span>
+        <span className={cn("mt-2 line-clamp-2 text-sm text-muted-foreground", festive && "pr-12")}>
+          {description}
+        </span>
       ) : null}
       <span className="mt-auto pt-4 text-sm font-bold">
         {moduleCount > 0 ? (

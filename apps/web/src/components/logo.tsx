@@ -1,4 +1,5 @@
 import { colors } from "@modulr/shared/brand";
+import { SantaHat } from "@/components/festive/christmas";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,10 +40,17 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, festive = false }: { className?: string; festive?: boolean }) {
   return (
     <span className={cn("group/logo inline-flex items-center gap-2", className)}>
-      <LogoMark />
+      {festive ? (
+        <span className="relative inline-flex">
+          <LogoMark />
+          <SantaHat />
+        </span>
+      ) : (
+        <LogoMark />
+      )}
       <span className="font-display text-xl font-black tracking-[-0.03em]">Modulr</span>
     </span>
   );

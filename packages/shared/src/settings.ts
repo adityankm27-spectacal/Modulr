@@ -24,6 +24,8 @@ export interface AppSettings {
   /** §16 Q8: placeholders until the owner decides. */
   "site.domain": string | null;
   "site.support_email": string | null;
+  /** Seasonal Christmas decorations (header, Home dashboard). Off by default. */
+  "theme.christmas": boolean;
 }
 
 export type AppSettingKey = keyof AppSettings;
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   "content.reviewers": "both",
   "site.domain": null,
   "site.support_email": null,
+  "theme.christmas": false,
 };
 
 /** Merge rows from `app_settings` over the defaults, ignoring unknown keys. */

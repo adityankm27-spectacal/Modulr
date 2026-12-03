@@ -3,6 +3,14 @@ import { FileText, PlayCircle, Sigma } from "lucide-react";
 import type { Metadata } from "next";
 import { IntentLink as Link } from "@/components/intent-link";
 import { SubjectCard } from "@/components/catalog/subject-card";
+import {
+  BannerOrnaments,
+  BannerSnow,
+  CANDY_CANE,
+  ChristmasCountdown,
+  FESTIVE_RED,
+  SnowDrift,
+} from "@/components/festive/christmas";
 import { PricingWelcome } from "@/components/billing/pricing-welcome";
 import { Planner, PlannerLocked, PlannerUnavailable } from "@/components/planner/planner";
 import { requireOnboardedViewer } from "@/lib/auth";
@@ -18,6 +26,7 @@ import { pluralize } from "@/lib/format";
 import { canUsePlanner } from "@/lib/planner/access";
 import { getPlannerData } from "@/lib/planner/queries";
 import { subjectStyles } from "@/lib/subject-style";
+import { isChristmasTheme } from "@/lib/theme";
 
 /** Stickers floating on the right of the welcome banner. */
 const BANNER_STICKERS = [
@@ -44,16 +53,22 @@ export default async function HomePage() {
   const semester = profile.semester;
 
   // Everything that doesn't depend on the syllabus starts at once instead of one after another.
-  const [{ syllabus, subjects }, continueWatching, freeModules, { hasSubscriptionAccess }] =
-    await Promise.all([
-      getCurrentSyllabusVersion(profile.branch_id).then(async (syllabus) => ({
-        syllabus,
-        subjects: syllabus ? await getSubjectsForSemester(syllabus.id, semester) : [],
-      })),
-      getContinueWatching(userId),
-      getFreeModules(),
-      getBilling(userId),
-    ]);
+  const [
+    { syllabus, subjects },
+    continueWatching,
+    freeModules,
+    { hasSubscriptionAccess },
+    festive,
+  ] = await Promise.all([
+    getCurrentSyllabusVersion(profile.branch_id).then(async (syllabus) => ({
+      syllabus,
+      subjects: syllabus ? await getSubjectsForSemester(syllabus.id, semester) : [],
+    })),
+    getContinueWatching(userId),
+    getFreeModules(),
+    getBilling(userId),
+    isChristmasTheme(),
+  ]);
   // The planner is part of the plan: subscribers, admins and students with free access.
   // It is an extra, so if it can't load the subjects still show.
   const plannerAllowed = canUsePlanner({
@@ -87,6 +102,7 @@ export default async function HomePage() {
           aria-label="Dashboard"
           className="order-2 px-4 pb-8 lg:order-1 lg:w-[372px] lg:shrink-0 lg:overflow-y-auto lg:pt-8 lg:pb-4"
         >
+          {festive ? <ChristmasCountdown /> : null}
           {plannerData ? (
             <Planner data={plannerData} />
           ) : plannerFailed ? (
@@ -100,6 +116,7 @@ export default async function HomePage() {
           <PointerArea
             as="header"
             className="group/banner relative isolate overflow-hidden rounded-[1.75rem] border-[3px] border-line bg-cobalt p-6 text-white shadow-[0_8px_0_0_var(--line)] sm:p-10"
+            style={festive ? { background: FESTIVE_RED } : undefined}
           >
             {/* Light that follows the pointer across the banner. */}
             <span
@@ -107,36 +124,53 @@ export default async function HomePage() {
               className="pointer-events-none absolute top-0 left-0 -z-10 size-[760px] rounded-full bg-radial from-white/20 to-transparent to-70% opacity-0 transition-opacity duration-300 will-change-transform group-hover/banner:opacity-100"
               style={{ translate: "calc(var(--x, 50%) - 380px) calc(var(--y, 50%) - 380px)" }}
             />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-              <div className="absolute -top-20 -right-16 size-72 rounded-full bg-radial from-periwinkle/60 to-transparent to-70% motion-safe:animate-drift" />
-              <div className="absolute -bottom-24 left-1/3 size-64 rounded-full bg-radial from-sunflower/25 to-transparent to-70% motion-safe:animate-drift motion-safe:[animation-delay:-9s]" />
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-72 md:block lg:hidden xl:block"
-            >
-              {BANNER_STICKERS.map(({ icon: Icon, at, depth, delay }) => (
-                <span
-                  key={at}
-                  className={`absolute transition-[translate] duration-500 ease-out ${at.split(" ").slice(0, 2).join(" ")}`}
-                  style={{
-                    translate: `calc(var(--mx, 0) * ${depth}px) calc(var(--my, 0) * ${depth / 2}px)`,
-                  }}
+            {festive ? (
+              <>
+                <BannerSnow />
+                <BannerOrnaments />
+                <SnowDrift />
+              </>
+            ) : (
+              <>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+                  <div className="absolute -top-20 -right-16 size-72 rounded-full bg-radial from-periwinkle/60 to-transparent to-70% motion-safe:animate-drift" />
+                  <div className="absolute -bottom-24 left-1/3 size-64 rounded-full bg-radial from-sunflower/25 to-transparent to-70% motion-safe:animate-drift motion-safe:[animation-delay:-9s]" />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-72 md:block lg:hidden xl:block"
                 >
-                  <span
-                    className={`flex size-16 items-center justify-center rounded-2xl border-[3px] border-line shadow-[0_5px_0_0_var(--line)] motion-safe:animate-bob ${at.split(" ").slice(2).join(" ")}`}
-                    style={{ animationDelay: delay }}
-                  >
-                    <Icon className="size-8" />
-                  </span>
-                </span>
-              ))}
-            </div>
+                  {BANNER_STICKERS.map(({ icon: Icon, at, depth, delay }) => (
+                    <span
+                      key={at}
+                      className={`absolute transition-[translate] duration-500 ease-out ${at.split(" ").slice(0, 2).join(" ")}`}
+                      style={{
+                        translate: `calc(var(--mx, 0) * ${depth}px) calc(var(--my, 0) * ${depth / 2}px)`,
+                      }}
+                    >
+                      <span
+                        className={`flex size-16 items-center justify-center rounded-2xl border-[3px] border-line shadow-[0_5px_0_0_var(--line)] motion-safe:animate-bob ${at.split(" ").slice(2).join(" ")}`}
+                        style={{ animationDelay: delay }}
+                      >
+                        <Icon className="size-8" />
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
             <p className="inline-flex -rotate-2 rounded-full border-[3px] border-line bg-sunflower px-3 py-1 text-sm font-extrabold text-ink motion-safe:animate-rise">
               Semester {semester}
+              {festive ? " · Christmas edition" : null}
             </p>
             <h1 className="mt-4 text-4xl font-black sm:text-6xl motion-safe:animate-rise motion-safe:[animation-delay:80ms]">
-              {firstName ? `Hi, ${firstName}` : "My subjects"}
+              {festive
+                ? firstName
+                  ? `Ho ho ho, ${firstName}`
+                  : "Ho ho ho"
+                : firstName
+                  ? `Hi, ${firstName}`
+                  : "My subjects"}
             </h1>
             {syllabus ? (
               <p className="mt-3 text-white/85 motion-safe:animate-rise motion-safe:[animation-delay:160ms]">
@@ -151,7 +185,11 @@ export default async function HomePage() {
                 </div>
                 <div className="rounded-2xl bg-white/15 px-4 py-2">
                   <dt className="sr-only">Modules</dt>
-                  <dd className="font-bold">{pluralize(moduleTotal, "module")} ready</dd>
+                  <dd className="font-bold">
+                    {festive
+                      ? `${pluralize(moduleTotal, "gift")} to unwrap`
+                      : `${pluralize(moduleTotal, "module")} ready`}
+                  </dd>
                 </div>
               </dl>
             ) : null}
@@ -185,7 +223,7 @@ export default async function HomePage() {
                         </span>
                         <span className="mt-auto flex items-center gap-3 text-xs text-muted-foreground">
                           <span
-                            className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                            className={`${festive ? "h-2.5" : "h-1.5"} flex-1 overflow-hidden rounded-full bg-muted`}
                             role="progressbar"
                             aria-label={`${percent}% watched`}
                             aria-valuenow={percent}
@@ -194,7 +232,10 @@ export default async function HomePage() {
                           >
                             <span
                               className="block h-full origin-left rounded-full bg-primary motion-safe:animate-draw"
-                              style={{ width: `${percent}%` }}
+                              style={{
+                                width: `${percent}%`,
+                                ...(festive ? { backgroundImage: CANDY_CANE } : {}),
+                              }}
                             />
                           </span>
                           <span className="font-mono">{formatTimestamp(item.position)}</span>
@@ -236,6 +277,7 @@ export default async function HomePage() {
                         icon={style?.icon ?? "atom"}
                         tone={style?.tone ?? "cobalt"}
                         index={i}
+                        festive={festive}
                       />
                     </li>
                   );
