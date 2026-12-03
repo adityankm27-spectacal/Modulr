@@ -1,4 +1,4 @@
-import { FileText, History, PlayCircle } from "lucide-react";
+import { FileText, PlayCircle, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** The three things every module has, as the logo's stacked bars. */
@@ -18,8 +18,8 @@ const BARS = [
     offset: "lg:translate-x-5",
   },
   {
-    icon: History,
-    label: "Solved PYQs",
+    icon: Star,
+    label: "Important questions",
     bar: "bg-white text-ink",
     chip: "bg-cobalt text-white",
     offset: "",

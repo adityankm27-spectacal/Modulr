@@ -47,7 +47,6 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 const KINDS = [
-  { kind: "pyq", label: "PYQs" },
   { kind: "important", label: "Important questions" },
   { kind: "viva", label: "Viva" },
 ] as const;
@@ -112,7 +111,7 @@ export default async function ModuleEditorPage({
               label={`Module ${mod.number}`}
             />
             <Link
-              href={`/admin/modules/${mod.id}/preview${tab === "details" ? "" : `?tab=${tab === "questions" ? "pyqs" : tab}`}`}
+              href={`/admin/modules/${mod.id}/preview${tab === "details" ? "" : `?tab=${tab === "questions" ? "important" : tab}`}`}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <Eye aria-hidden="true" />

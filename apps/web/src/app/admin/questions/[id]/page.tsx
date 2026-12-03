@@ -11,7 +11,6 @@ import { adminMetadata } from "@/lib/admin/metadata";
 export const generateMetadata = adminMetadata("Question");
 
 const KIND_OPTIONS = [
-  { value: "pyq", label: "Previous-year question (PYQ)" },
   { value: "important", label: "Important question" },
   { value: "viva", label: "Viva question" },
 ];
@@ -43,7 +42,7 @@ export default async function QuestionEditorPage({
 
   const moduleId =
     question?.module_id ?? (query.module && isUuid(query.module) ? query.module : "");
-  const kind = question?.kind ?? KIND_OPTIONS.find((o) => o.value === query.kind)?.value ?? "pyq";
+  const kind = question?.kind ?? KIND_OPTIONS.find((o) => o.value === query.kind)?.value ?? "important";
   const mod = data.modules.find((m) => m.id === moduleId);
   const backHref = mod
     ? `/admin/modules/${mod.id}?tab=questions`

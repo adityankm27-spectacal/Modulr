@@ -7,7 +7,6 @@ export const MODULE_TABS = [
   { id: "formulas", label: "Formulas" },
   { id: "important", label: "Important Qs" },
   { id: "slides", label: "Slides" },
-  { id: "pyqs", label: "PYQs" },
   { id: "viva", label: "Viva" },
 ] as const;
 
@@ -32,11 +31,9 @@ export interface ModuleCounts {
   has_short_notes: boolean;
   has_formula_sheet: boolean;
   formula_cards: number;
-  pyqs: number;
   important_questions: number;
   viva_questions: number;
   /** A published PDF question sheet on that tab (counts as one item). */
-  has_pyq_sheet: boolean;
   has_important_sheet: boolean;
   has_viva_sheet: boolean;
   /** Published files on the Slides tab. */
@@ -62,8 +59,6 @@ export function tabCount(tab: ModuleTabId, counts: ModuleCounts | undefined): nu
       return (
         counts.formula_cards + (counts.has_formula_sheet && counts.formula_cards === 0 ? 1 : 0)
       );
-    case "pyqs":
-      return counts.pyqs + (counts.has_pyq_sheet ? 1 : 0);
     case "important":
       return counts.important_questions + (counts.has_important_sheet ? 1 : 0);
     case "viva":
@@ -71,7 +66,7 @@ export function tabCount(tab: ModuleTabId, counts: ModuleCounts | undefined): nu
   }
 }
 
-/** Short summary for module lists, e.g. "2 videos · Notes · 3 PYQs". */
+/** Short summary for module lists, e.g. "2 videos · Notes · 3 Qs". */
 export function countsSummary(counts: ModuleCounts | undefined): string {
   if (!counts) return "Coming soon";
   const parts: string[] = [];
@@ -80,10 +75,8 @@ export function countsSummary(counts: ModuleCounts | undefined): string {
   if (counts.code_programs || counts.has_code_sheet) parts.push("Code");
   if (counts.slides) parts.push("Slides");
   if (counts.formula_cards || counts.has_formula_sheet) parts.push("Formulas");
-  if (counts.pyqs) parts.push(`${counts.pyqs} ${counts.pyqs === 1 ? "PYQ" : "PYQs"}`);
-  else if (counts.has_pyq_sheet) parts.push("PYQs");
-  const otherQuestions = counts.important_questions + counts.viva_questions;
-  if (otherQuestions) parts.push(`${otherQuestions} more Qs`);
-  else if (counts.has_important_sheet || counts.has_viva_sheet) parts.push("More Qs");
+  const questions = counts.important_questions + counts.viva_questions;
+  if (questions) parts.push(`${questions} ${questions === 1 ? "Q" : "Qs"}`);
+  else if (counts.has_important_sheet || counts.has_viva_sheet) parts.push("Qs");
   return parts.length ? parts.join(" · ") : "Coming soon";
 }

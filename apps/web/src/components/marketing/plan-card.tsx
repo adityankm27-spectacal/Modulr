@@ -28,7 +28,7 @@ const INCLUDED = [
   "Animated explainer videos",
   "One-page short notes with memory tricks",
   "Formula sheets with symbol meanings",
-  "Solved PYQs, important questions and viva prep",
+  "Important questions and viva prep",
 ];
 
 /** The plan we call "Most popular": the 3-month plan, when there is one. */
@@ -158,7 +158,7 @@ export function PlanCard({
         <details className="group mt-2 flex-1 text-sm text-muted-foreground">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-2 rounded-lg py-1 marker:hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
             <span>
-              Videos, short notes, formula sheets, solved PYQs and viva prep for every module.
+              Videos, short notes, formula sheets, important questions and viva prep for every module.
             </span>
             <ChevronDown
               className="mt-0.5 size-4 shrink-0 transition-transform duration-300 group-open:rotate-180"

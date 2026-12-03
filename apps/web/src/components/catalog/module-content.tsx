@@ -7,7 +7,6 @@ import {
   Loader2,
   PlayCircle,
   Presentation,
-  X,
 } from "lucide-react";
 import { IntentLink as Link } from "@/components/intent-link";
 import type { ReactNode } from "react";
@@ -37,12 +36,7 @@ import {
 } from "@/lib/catalog";
 import { formatDuration, pluralize } from "@/lib/format";
 import type { ModuleTabId } from "@/lib/module-tabs";
-import {
-  filterOptions,
-  filterQuestions,
-  sortByFrequency,
-  type QuestionFilters,
-} from "@/lib/questions";
+import { sortByFrequency } from "@/lib/questions";
 import { QUESTION_SHEET_KIND } from "@/lib/pdf-documents";
 import { formatFileSize, SLIDE_FILE_TYPES, slideExtension } from "@/lib/slide-files";
 import { cn } from "@/lib/utils";
@@ -59,9 +53,8 @@ interface Props {
   moduleId: string;
   subjectId: string;
   tab: ModuleTabId;
-  /** Base URL of this module page (filters append query params to it). */
+  /** Base URL of this module page. */
   basePath: string;
-  filters: QuestionFilters;
   /** Admin preview: include unpublished items and mark them as drafts. */
   drafts?: boolean;
   /** Signed-in viewer, for the watermark and watch progress. */
@@ -97,7 +90,6 @@ async function TabContent({
   subjectId,
   tab,
   basePath,
-  filters,
   drafts = false,
   viewer,
   selectedVideoId,
@@ -144,18 +136,6 @@ async function TabContent({
       );
     case "formulas":
       return <FormulasTab moduleId={moduleId} drafts={drafts} viewer={viewer} />;
-    case "pyqs":
-      return (
-        <QuestionsTab
-          moduleId={moduleId}
-          subjectId={subjectId}
-          kind="pyq"
-          drafts={drafts}
-          filters={filters}
-          basePath={basePath}
-          viewer={viewer}
-        />
-      );
     case "important":
     case "viva":
       return (
@@ -603,16 +583,12 @@ async function QuestionsTab({
   subjectId,
   kind,
   drafts,
-  filters,
-  basePath,
   viewer,
 }: {
   moduleId: string;
   subjectId: string;
-  kind: "pyq" | "important" | "viva";
+  kind: "important" | "viva";
   drafts: boolean;
-  filters?: QuestionFilters;
-  basePath?: string;
   viewer: Props["viewer"];
 }) {
   const [own, shared, sheet] = await Promise.all([
@@ -630,33 +606,16 @@ async function QuestionsTab({
   }
 
   const order = (list: QuestionRow[]) => (kind === "important" ? sortByFrequency(list) : list);
-  const active = filters ?? { marks: null, session: null };
   const groups = [
     { key: "module", title: null, all: order(own) },
     { key: "shared", title: "Spans several modules", all: order(shared) },
-  ].map((g) => ({ ...g, shown: filterQuestions(g.all, active) }));
-  const total = own.length + shared.length;
-  const shownCount = groups.reduce((n, g) => n + g.shown.length, 0);
-  const options = filterOptions([...own, ...shared]);
-  const filtering = active.marks !== null || active.session !== null;
+  ];
 
   return (
     <div className="space-y-5">
       {hasPdf ? <DocumentPdf doc={sheet} viewer={viewer} /> : null}
-      {kind === "pyq" && basePath && (options.marks.length > 1 || options.sessions.length > 1) ? (
-        <QuestionFilterBar basePath={basePath} options={options} active={active} />
-      ) : null}
-
-      {filtering ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Showing {shownCount} of {pluralize(total, "question")}
-        </p>
-      ) : null}
-
-      {shownCount === 0 ? <Empty>No questions match these filters.</Empty> : null}
-
       {groups.map((group) =>
-        group.shown.length === 0 ? null : (
+        group.all.length === 0 ? null : (
           <section key={group.key} aria-label={group.title ?? "This module"} className="space-y-3">
             {group.title ? (
               <h2 className="pt-2 font-sans text-base font-extrabold tracking-normal text-muted-foreground">
@@ -664,7 +623,7 @@ async function QuestionsTab({
               </h2>
             ) : null}
             <ol className="space-y-3">
-              {group.shown.map((question) => (
+              {group.all.map((question) => (
                 <li key={question.id}>
                   <QuestionCard
                     question={question}
@@ -678,96 +637,6 @@ async function QuestionsTab({
         ),
       )}
     </div>
-  );
-}
-
-function QuestionFilterBar({
-  basePath,
-  options,
-  active,
-}: {
-  basePath: string;
-  options: { marks: number[]; sessions: string[] };
-  active: QuestionFilters;
-}) {
-  const href = (next: Partial<QuestionFilters>) => {
-    const merged = { ...active, ...next };
-    const params = new URLSearchParams({ tab: "pyqs" });
-    if (merged.marks !== null) params.set("marks", String(merged.marks));
-    if (merged.session !== null) params.set("session", merged.session);
-    return `${basePath}?${params.toString()}`;
-  };
-
-  return (
-    <div className="space-y-3 rounded-2xl bg-muted/60 p-4">
-      {options.marks.length > 1 ? (
-        <FilterRow label="Marks">
-          <Chip href={href({ marks: null })} active={active.marks === null}>
-            All
-          </Chip>
-          {options.marks.map((m) => (
-            <Chip key={m} href={href({ marks: m })} active={active.marks === m}>
-              {m} marks
-            </Chip>
-          ))}
-        </FilterRow>
-      ) : null}
-      {options.sessions.length > 1 ? (
-        <FilterRow label="Exam">
-          <Chip href={href({ session: null })} active={active.session === null}>
-            All
-          </Chip>
-          {options.sessions.map((s) => (
-            <Chip key={s} href={href({ session: s })} active={active.session === s}>
-              {s}
-            </Chip>
-          ))}
-        </FilterRow>
-      ) : null}
-      {active.marks !== null || active.session !== null ? (
-        <Link
-          href={href({ marks: null, session: null })}
-          scroll={false}
-          replace
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-link"
-        >
-          <X className="size-4" aria-hidden="true" />
-          Clear filters
-        </Link>
-      ) : null}
-    </div>
-  );
-}
-
-function FilterRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div
-      role="group"
-      aria-label={`Filter by ${label.toLowerCase()}`}
-      className="flex flex-wrap items-center gap-2"
-    >
-      <span className="w-14 text-sm font-bold text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Chip({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      replace
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "inline-flex min-h-11 items-center rounded-full border-2 px-3.5 text-sm font-bold transition-colors",
-        active
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-background hover:border-input",
-      )}
-    >
-      {children}
-    </Link>
   );
 }
 
@@ -905,11 +774,7 @@ async function CodeTab({
   );
 }
 
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl bg-muted p-6 text-muted-foreground">{children}</p>;
-}
-
-const QUESTION_LABEL = { pyq: "PYQs", important: "Important questions", viva: "Viva questions" };
+const QUESTION_LABEL = { important: "Important questions", viva: "Viva questions" };
 
 /** A tab with nothing published yet: says it's coming rather than that it's missing. */
 function ComingSoon({ children }: { children: ReactNode }) {

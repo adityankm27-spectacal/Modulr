@@ -1,7 +1,7 @@
 # Modulr
 
 Subscription learning platform for engineering students: animated explainers, short notes,
-formula sheets, solved PYQs and viva prep for every module. The full specification is
+formula sheets, important questions and viva prep for every module. The full specification is
 [`MODULR_SPEC.md`](MODULR_SPEC.md); the design rules are in
 [`design-system/modulr/MASTER.md`](design-system/modulr/MASTER.md).
 

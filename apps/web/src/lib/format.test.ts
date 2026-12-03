@@ -33,7 +33,7 @@ describe("pluralize", () => {
   it("handles singular and plural", () => {
     expect(pluralize(1, "module")).toBe("1 module");
     expect(pluralize(3, "module")).toBe("3 modules");
-    expect(pluralize(0, "PYQ", "PYQs")).toBe("0 PYQs");
+    expect(pluralize(0, "query", "queries")).toBe("0 queries");
   });
 });
 

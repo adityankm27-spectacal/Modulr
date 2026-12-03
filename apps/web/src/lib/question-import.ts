@@ -6,7 +6,7 @@ import { hasImageAlts, IMAGE_ALT_MESSAGE } from "@/lib/markdown-images";
  * Validates a CSV of questions for one subject before anything is saved (spec §5.6).
  *
  * Columns (header row required, case-insensitive, any order):
- *   kind       pyq | important | viva                          required
+ *   kind       important | viva                                required
  *   question   Markdown + LaTeX                                required
  *   answer     Markdown + LaTeX                                required
  *   module     module number in this subject; blank = spans modules
@@ -37,7 +37,7 @@ const ALIASES: Record<string, Column> = {
 export const MAX_IMPORT_ROWS = 1000;
 export const MAX_IMPORT_BYTES = 1_000_000;
 
-const KINDS = ["pyq", "important", "viva"] as const;
+const KINDS = ["important", "viva"] as const;
 const FREQUENCIES = ["very_frequent", "frequent", "sometimes"] as const;
 
 export interface ImportedQuestion {

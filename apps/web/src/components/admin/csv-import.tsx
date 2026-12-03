@@ -69,8 +69,8 @@ export function CsvImport({ subjectId }: { subjectId: string }) {
         <p className="font-bold">CSV format</p>
         <p className="mt-1 text-muted-foreground">
           Header row with these columns (any order):{" "}
-          <code className="font-mono">{IMPORT_COLUMNS.join(", ")}</code>. Required: kind (pyq,
-          important or viva), question, answer. Use the module number, or leave it blank for
+          <code className="font-mono">{IMPORT_COLUMNS.join(", ")}</code>. Required: kind (important
+          or viva), question, answer. Use the module number, or leave it blank for
           questions that span modules. Separate sessions with semicolons. Nothing is saved until you
           press Import.
         </p>

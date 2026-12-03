@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Modulr: every module, inside out", template: "%s · Modulr" },
   description:
-    "Animated explainers, short notes, formula sheets and solved PYQs for every module of your engineering syllabus.",
+    "Animated explainers, short notes, formula sheets and important questions for every module of your engineering syllabus.",
 };
 
 export const viewport: Viewport = {
