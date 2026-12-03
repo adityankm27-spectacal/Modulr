@@ -344,3 +344,58 @@ export function ScrollSleigh() {
     </svg>
   );
 }
+
+const LIGHT_COLORS = BULB_COLORS;
+/** Bulbs along the long edges (every other one hidden on phones) and the short edges. */
+const EDGE_BULBS = Array.from({ length: 14 }, (_, i) => (i + 0.5) / 14);
+const SIDE_BULBS = [0.25, 0.5, 0.75];
+
+/**
+ * A string of fairy lights wrapped all the way round a card. Put it inside a `relative`
+ * wrapper around the card; it draws a wire just outside the card's edge with twinkling
+ * bulbs on it.
+ */
+export function CardLights() {
+  const bulbs: { left: string; top: string; vertical: boolean; phone: boolean }[] = [
+    ...EDGE_BULBS.map((t, i) => ({
+      left: `${t * 100}%`,
+      top: "0%",
+      vertical: false,
+      phone: i % 2 === 0,
+    })),
+    ...SIDE_BULBS.map((t) => ({ left: "100%", top: `${t * 100}%`, vertical: true, phone: true })),
+    ...EDGE_BULBS.map((t, i) => ({
+      left: `${(1 - t) * 100}%`,
+      top: "100%",
+      vertical: false,
+      phone: i % 2 === 0,
+    })),
+    ...SIDE_BULBS.map((t) => ({
+      left: "0%",
+      top: `${(1 - t) * 100}%`,
+      vertical: true,
+      phone: true,
+    })),
+  ];
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute -inset-[7px] z-10 block">
+      <span className="absolute inset-0 block rounded-[1.5rem] border-[1.5px] border-line" />
+      {bulbs.map(({ left, top, vertical, phone }, i) => (
+        <span
+          key={i}
+          className={cn(
+            "absolute block h-3.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-line motion-safe:animate-twinkle",
+            vertical && "rotate-90",
+            !phone && "max-sm:hidden",
+          )}
+          style={{
+            left,
+            top,
+            background: LIGHT_COLORS[i % LIGHT_COLORS.length],
+            animationDelay: `${(i % 5) * -0.36}s`,
+          }}
+        />
+      ))}
+    </span>
+  );
+}

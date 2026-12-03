@@ -1,6 +1,7 @@
 import { ArrowRight, Lock } from "lucide-react";
 import { IntentLink as Link } from "@/components/intent-link";
 import type { CSSProperties } from "react";
+import { CardLights } from "@/components/festive/christmas";
 import { Badge } from "@/components/ui/badge";
 import { moduleLockState } from "@/lib/access";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,10 @@ export function ModuleList({
   const { color, ink } = SUBJECT_TONE[tone];
 
   return (
-    <ol className="space-y-4" style={{ "--tone": color, "--tone-ink": ink } as CSSProperties}>
+    <ol
+      className={festive ? "space-y-7 py-2" : "space-y-4"}
+      style={{ "--tone": color, "--tone-ink": ink } as CSSProperties}
+    >
       {modules.map((module) => {
         const lock = moduleLockState({
           signedIn,
@@ -55,7 +59,7 @@ export function ModuleList({
         return (
           <li
             key={module.id}
-            className="motion-safe:animate-rise"
+            className="relative motion-safe:animate-rise"
             style={{ animationDelay: `${Math.min(module.number - 1, 10) * 60}ms` }}
           >
             <Link
@@ -100,6 +104,7 @@ export function ModuleList({
                 <ArrowRight className="size-5" aria-hidden="true" />
               </span>
             </Link>
+            {festive ? <CardLights /> : null}
           </li>
         );
       })}
