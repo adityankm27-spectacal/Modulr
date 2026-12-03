@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { Snowflake } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 import { daysUntilChristmas } from "@/lib/christmas";
 import { pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -247,5 +248,59 @@ export function ChristmasCountdown() {
       </p>
       <SnowDrift />
     </div>
+  );
+}
+
+const BACKDROP_FLAKES = Array.from({ length: 28 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  size: 4 + ((i * 7) % 5),
+  duration: 14 + ((i * 5) % 11),
+  delay: -((i * 3.7) % 24),
+}));
+
+/**
+ * Snow falling slowly behind every page. It sits behind the content (cards and panels stay
+ * clear), so reading pages are not disturbed. Without motion the flakes simply rest in place.
+ */
+export function SnowBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      {BACKDROP_FLAKES.map(({ left, size, duration, delay }, i) => (
+        <span
+          key={i}
+          className="absolute block rounded-full bg-periwinkle/70 motion-safe:animate-snowfall dark:bg-white/50"
+          style={{
+            left: `${left}%`,
+            top: `${(i * 29) % 100}%`,
+            width: size,
+            height: size,
+            animationDuration: `${duration}s`,
+            animationDelay: `${delay}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Festive red chip, for above page titles. */
+export function FestiveChip({
+  children = "Merry Christmas",
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        "inline-flex -rotate-2 items-center gap-1.5 rounded-full border-[3px] border-line px-3 py-1 text-sm font-extrabold text-white motion-safe:animate-rise",
+        className,
+      )}
+      style={{ background: FESTIVE_RED }}
+    >
+      <Snowflake className="size-4" aria-hidden="true" />
+      {children}
+    </p>
   );
 }

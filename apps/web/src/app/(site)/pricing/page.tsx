@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FestiveChip } from "@/components/festive/christmas";
 import { Faq } from "@/components/marketing/faq";
 import {
   bestValuePlanId,
@@ -46,6 +47,7 @@ export default async function PricingPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:py-20">
+      {settings["theme.christmas"] ? <FestiveChip className="mb-4" /> : null}
       <h1 className="text-4xl sm:text-6xl">Pricing</h1>
       <p className="mt-4 max-w-prose text-lg text-muted-foreground">
         Every plan unlocks every module of every subject. Pay monthly, or pay for a few months at
