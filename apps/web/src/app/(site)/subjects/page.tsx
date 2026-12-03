@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { FestiveChip } from "@/components/festive/christmas";
 import { IntentLink as Link } from "@/components/intent-link";
 import { getPublishedSubjects } from "@/lib/catalog";
+import { isChristmasTheme } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Subjects",
@@ -29,6 +31,7 @@ export default async function SubjectsIndexPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:py-14">
+      {(await isChristmasTheme()) ? <FestiveChip className="mb-4" /> : null}
       <h1 className="text-3xl sm:text-5xl">Subjects</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">
         Every module comes with animated videos, short notes, a formula sheet and solved questions.
