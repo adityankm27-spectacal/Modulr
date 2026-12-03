@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { BackButton } from "@/components/back-button";
 import { PdfViewer } from "@/components/content/pdf-viewer";
 import { requireOnboardedViewer } from "@/lib/auth";
-import { getNotesPdfUrl, getSubjectPyq } from "@/lib/catalog";
+import { getCurrentSyllabusVersion, getNotesPdfUrl, getSubjectPyq } from "@/lib/catalog";
+import { branchHasPyqs } from "@/lib/pyqs";
 import { isUuid } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "PYQ paper", robots: { index: false } };
 
-export default async function PyqPaperPage({
-  params,
-}: {
-  params: Promise<{ subjectId: string }>;
-}) {
+export default async function PyqPaperPage({ params }: { params: Promise<{ subjectId: string }> }) {
   const { subjectId } = await params;
   const viewer = await requireOnboardedViewer(`/pyqs/${subjectId}`);
+  const syllabus = await getCurrentSyllabusVersion(viewer.profile.branch_id);
+  if (!branchHasPyqs(syllabus?.branches?.code)) redirect("/home");
   const subject = isUuid(subjectId) ? await getSubjectPyq(subjectId) : null;
   const url = subject?.pyq_pdf_path ? await getNotesPdfUrl(subject.pyq_pdf_path) : null;
   if (!subject || !url) notFound();
