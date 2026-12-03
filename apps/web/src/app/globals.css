@@ -35,6 +35,33 @@
   --animate-pop: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 
   --animate-eq: eq 0.9s ease-in-out infinite;
+  --animate-twinkle: twinkle 1.8s ease-in-out infinite;
+  --animate-swing: swing 4s ease-in-out infinite;
+  --animate-snow: snow 8s linear infinite;
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+  }
+  @keyframes swing {
+    0%,
+    100% {
+      transform: rotate(4deg);
+    }
+    50% {
+      transform: rotate(-4deg);
+    }
+  }
+  @keyframes snow {
+    from {
+      transform: translateY(-40px);
+    }
+    to {
+      transform: translateY(220px);
+    }
+  }
 
   @keyframes eq {
     50% {
