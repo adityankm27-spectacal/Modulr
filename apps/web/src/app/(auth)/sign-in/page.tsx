@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { FestiveChip } from "@/components/festive/christmas";
 import { IntentLink as Link } from "@/components/intent-link";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { safeNextPath } from "@/lib/redirect";
+import { isChristmasTheme } from "@/lib/theme";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = {
@@ -31,6 +33,9 @@ export default async function SignInPage({
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
+      {(await isChristmasTheme()) ? (
+        <FestiveChip className="mb-4 self-start">Ho ho ho, welcome</FestiveChip>
+      ) : null}
       <h1 className="text-3xl sm:text-4xl">Sign in</h1>
       <p className="mt-3 text-muted-foreground">
         New here? Signing in creates your account. No passwords, ever.

@@ -3,9 +3,11 @@ import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { NavProgress } from "@/components/nav-progress";
 import { NavWatchdog } from "@/components/nav-watchdog";
+import { SnowBackdrop } from "@/components/festive/christmas";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteUrl } from "@/lib/env";
+import { isChristmasTheme } from "@/lib/theme";
 import "./globals.css";
 
 const unbounded = Unbounded({
@@ -40,13 +42,15 @@ export const viewport: Viewport = {
   themeColor: "#fff4e2",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const festive = await isChristmasTheme();
   return (
     <html
       lang="en"
       className={`${unbounded.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-dvh flex-col">
+      <body className="isolate flex min-h-dvh flex-col">
+        {festive ? <SnowBackdrop /> : null}
         <a
           href="#main"
           className="sr-only z-50 rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -63,7 +67,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div id="main" className="flex flex-1 flex-col">
           {children}
         </div>
-        <SiteFooter />
+        <SiteFooter festive={festive} />
       </body>
     </html>
   );

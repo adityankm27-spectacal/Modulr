@@ -38,6 +38,7 @@
   --animate-twinkle: twinkle 1.8s ease-in-out infinite;
   --animate-swing: swing 4s ease-in-out infinite;
   --animate-snow: snow 8s linear infinite;
+  --animate-snowfall: snowfall 18s linear infinite;
 
   @keyframes twinkle {
     50% {
@@ -52,6 +53,17 @@
     }
     50% {
       transform: rotate(-4deg);
+    }
+  }
+  @keyframes snowfall {
+    from {
+      transform: translate(0, -110vh);
+    }
+    50% {
+      transform: translate(18px, -5vh);
+    }
+    to {
+      transform: translate(0, 100vh);
     }
   }
   @keyframes snow {

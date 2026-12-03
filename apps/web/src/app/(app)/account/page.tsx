@@ -2,6 +2,7 @@ import { LogOut, MonitorSmartphone } from "lucide-react";
 import type { Metadata } from "next";
 import { AccountNav } from "@/components/account/account-nav";
 import { BackButton } from "@/components/back-button";
+import { FestiveChip } from "@/components/festive/christmas";
 import { BillingSection } from "@/components/billing/billing-section";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { updateProfile } from "@/lib/actions/profile";
 import { parseAccountTab } from "@/lib/account-tabs";
 import { requireOnboardedViewer } from "@/lib/auth";
 import { getCollegesWithBranches } from "@/lib/catalog";
+import { isChristmasTheme } from "@/lib/theme";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
 
@@ -21,13 +23,18 @@ export default async function AccountPage({
   searchParams: Promise<{ subscribed?: string; tab?: string }>;
 }) {
   const { profile, email, userId } = await requireOnboardedViewer("/account");
-  const [colleges, params] = await Promise.all([getCollegesWithBranches(), searchParams]);
+  const [colleges, params, festive] = await Promise.all([
+    getCollegesWithBranches(),
+    searchParams,
+    isChristmasTheme(),
+  ]);
   // Landing here after checkout always shows the plan, whatever tab was open.
   const tab = params.subscribed === "1" ? "billing" : parseAccountTab(params.tab);
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
       <BackButton fallbackHref="/home" />
+      {festive ? <FestiveChip className="mt-4" /> : null}
       <h1 className="mt-4 text-3xl sm:text-4xl">Account</h1>
       <p className="mt-2 break-all text-muted-foreground lg:hidden">Signed in as {email}</p>
 

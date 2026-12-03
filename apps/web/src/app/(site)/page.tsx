@@ -5,10 +5,12 @@ import {
   MessageCircleQuestion,
   PlayCircle,
   Sigma,
+  Snowflake,
   Star,
 } from "lucide-react";
 import { IntentLink as Link } from "@/components/intent-link";
 import { redirect } from "next/navigation";
+import { FESTIVE_RED, SantaHat } from "@/components/festive/christmas";
 import { Faq } from "@/components/marketing/faq";
 import { bestValuePlanId, mostPopularPlanId, PlanCard } from "@/components/marketing/plan-card";
 import { PointerArea } from "@/components/motion/pointer-area";
@@ -117,6 +119,8 @@ export default async function LandingPage() {
     getSettings(),
     getFreeModules(),
   ]);
+  const festive = settings["theme.christmas"] === true;
+  const TickerIcon = festive ? Snowflake : Star;
   // Paying students (a subscription, or free access given by an admin) go straight
   // to their subjects. If the billing lookup fails, show the landing page instead.
   if (viewer?.profile) {
@@ -150,20 +154,31 @@ export default async function LandingPage() {
             }}
           />
           <div>
-            <p className="inline-block -rotate-2 rounded-full border-[3px] border-line bg-mint px-4 py-1.5 text-sm font-extrabold text-ink motion-safe:animate-rise">
+            <p
+              className={cn(
+                "inline-flex -rotate-2 items-center gap-1.5 rounded-full border-[3px] border-line px-4 py-1.5 text-sm font-extrabold motion-safe:animate-rise",
+                festive ? "text-white" : "bg-mint text-ink",
+              )}
+              style={festive ? { background: FESTIVE_RED } : undefined}
+            >
+              {festive ? <Snowflake className="size-4" aria-hidden="true" /> : null}
+              {festive ? <span className="max-sm:hidden">Merry Christmas ·</span> : null}
               For engineering students
             </p>
             <h1 className="mt-6 text-5xl font-black sm:text-7xl">
               <span className="block motion-safe:animate-rise motion-safe:[animation-delay:100ms]">
                 Every module.
               </span>
-              <span className="mt-2 inline-block -rotate-1 rounded-3xl border-[3px] border-line bg-cobalt px-4 pb-2 text-white shadow-[0_6px_0_0_var(--line)] transition-[rotate,scale] duration-300 hover:scale-105 hover:rotate-2 motion-safe:animate-rise motion-safe:[animation-delay:220ms]">
+              <span className="relative mt-2 inline-block -rotate-1 rounded-3xl border-[3px] border-line bg-cobalt px-4 pb-2 text-white shadow-[0_6px_0_0_var(--line)] transition-[rotate,scale] duration-300 hover:scale-105 hover:rotate-2 motion-safe:animate-rise motion-safe:[animation-delay:220ms]">
                 Inside out.
+                {festive ? (
+                  <SantaHat className="-top-[30px] -left-[18px] h-[48px] w-[58px]" />
+                ) : null}
               </span>
             </h1>
             <p className="mt-8 max-w-xl text-lg text-muted-foreground motion-safe:animate-rise motion-safe:[animation-delay:340ms]">
-              Animated explainers, one-page notes, formula sheets and important questions for every module
-              of your syllabus. Everything you need for exams, in one place.
+              Animated explainers, one-page notes, formula sheets and important questions for every
+              module of your syllabus. Everything you need for exams, in one place.
             </p>
             <div className="mt-9 flex flex-col gap-4 motion-safe:animate-rise motion-safe:[animation-delay:460ms] sm:flex-row">
               <Link
@@ -243,16 +258,21 @@ export default async function LandingPage() {
                 copy && "motion-reduce:hidden",
               )}
             >
-              {(freeNote ? [freeNote, ...TICKER] : TICKER).map((item) => (
-                <li key={item} className="flex items-center gap-10">
-                  {item}
-                  <Star className="size-4 fill-sunflower text-sunflower" aria-hidden="true" />
-                </li>
-              ))}
+              {(festive ? ["Merry Christmas"] : [])
+                .concat(freeNote ? [freeNote, ...TICKER] : TICKER)
+                .map((item) => (
+                  <li key={item} className="flex items-center gap-10">
+                    {item}
+                    <TickerIcon
+                      className="size-4 fill-sunflower text-sunflower"
+                      aria-hidden="true"
+                    />
+                  </li>
+                ))}
               {monthly ? (
                 <li className="flex items-center gap-10 text-sunflower">
                   {formatPrice(monthly.price_paise)}/month
-                  <Star className="size-4 fill-sunflower text-sunflower" aria-hidden="true" />
+                  <TickerIcon className="size-4 fill-sunflower text-sunflower" aria-hidden="true" />
                 </li>
               ) : null}
             </ul>

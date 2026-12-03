@@ -18,6 +18,7 @@ import {
 import { pluralize } from "@/lib/format";
 import { tabCount } from "@/lib/module-tabs";
 import { signInPath } from "@/lib/redirect";
+import { isChristmasTheme } from "@/lib/theme";
 import { isUuid } from "@/lib/validation";
 
 type Params = Promise<{ subjectId: string }>;
@@ -37,7 +38,11 @@ export default async function SubjectPage({ params }: { params: Params }) {
   const { subjectId } = await params;
   if (!isUuid(subjectId)) notFound();
 
-  const [subject, viewer] = await Promise.all([getSubject(subjectId), getViewer()]);
+  const [subject, viewer, festive] = await Promise.all([
+    getSubject(subjectId),
+    getViewer(),
+    isChristmasTheme(),
+  ]);
   if (!subject) notFound();
 
   const [modules, counts, style, access, practicals] = await Promise.all([
@@ -86,6 +91,7 @@ export default async function SubjectPage({ params }: { params: Params }) {
           title={subject.name}
           description={subject.description}
           chips={chips}
+          festive={festive}
         />
       </div>
 
