@@ -3,7 +3,7 @@ import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { NavProgress } from "@/components/nav-progress";
 import { NavWatchdog } from "@/components/nav-watchdog";
-import { SnowBackdrop } from "@/components/festive/christmas";
+import { ScrollSleigh, SnowBackdrop } from "@/components/festive/christmas";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteUrl } from "@/lib/env";
@@ -57,7 +57,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           Skip to content
         </a>
-        <div aria-hidden="true" className="scroll-progress" />
+        <div
+          aria-hidden="true"
+          className={festive ? "scroll-progress festive" : "scroll-progress"}
+        />
+        {festive ? <ScrollSleigh /> : null}
         <NavWatchdog />
         {/* useSearchParams needs a Suspense boundary; the bar renders nothing until a click. */}
         <Suspense fallback={null}>

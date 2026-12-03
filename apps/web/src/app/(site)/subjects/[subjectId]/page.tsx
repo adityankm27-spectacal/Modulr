@@ -139,6 +139,7 @@ export default async function SubjectPage({ params }: { params: Params }) {
             counts={counts}
             signedIn={Boolean(viewer)}
             hasSubjectAccess={access}
+            festive={festive}
           />
         </div>
       </section>
