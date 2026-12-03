@@ -304,3 +304,43 @@ export function FestiveChip({
     </p>
   );
 }
+
+/**
+ * Santa's sleigh riding the scroll-progress bar at the top of the page. Moved by CSS alone
+ * (`.scroll-sleigh` in globals.css), so it only appears where scroll-driven animation is
+ * supported and motion isn't reduced.
+ */
+export function ScrollSleigh() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 44" className="scroll-sleigh">
+      <path
+        d="M2 32 Q8 24 18 26 L22 20 L28 20 L26 28 Q30 32 40 32"
+        fill="none"
+        stroke="#7A4A1E"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="20" cy="17" r="5" fill="#7A4A1E" />
+      <circle cx="16" cy="19" r="1.8" fill="#FF2E4D" />
+      <path d="M22 12 l-2 -6 M24 12 l3 -6" stroke="#7A4A1E" strokeWidth="1.6" />
+      <path d="M26 22 Q40 20 52 24" stroke="#111018" strokeWidth="1" fill="none" />
+      <path
+        d="M50 32 Q52 18 66 18 L96 18 Q102 32 92 34 Z"
+        fill="#C41E3A"
+        stroke="#111018"
+        strokeWidth="2"
+      />
+      <path
+        d="M46 38 Q70 42 104 36"
+        fill="none"
+        stroke="#FFC629"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="80" cy="11" r="7" fill="#FFD9B8" stroke="#111018" strokeWidth="1.5" />
+      <path d="M73 9 Q80 -4 88 8 Z" fill="#C41E3A" stroke="#111018" strokeWidth="1.4" />
+      <circle cx="89" cy="7" r="2.5" fill="#fff" stroke="#111018" />
+      <path d="M74 14 Q80 24 86 14" fill="#fff" stroke="#111018" strokeWidth="1" />
+    </svg>
+  );
+}

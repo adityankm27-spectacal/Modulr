@@ -34,7 +34,7 @@ export function SubjectHero({
     <PointerArea
       as="header"
       style={{ "--tone": color, color: text } as CSSProperties}
-      className="group/hero relative isolate overflow-hidden rounded-[1.75rem] border-[3px] border-line bg-(--tone) p-6 shadow-[0_8px_0_0_var(--line)] motion-safe:animate-rise sm:p-10"
+      className="group/hero relative isolate overflow-clip rounded-[1.75rem] border-[3px] border-line bg-(--tone) p-6 shadow-[0_8px_0_0_var(--line)] motion-safe:animate-rise sm:p-10"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-24 -right-16 size-72 rounded-full bg-radial from-white/30 to-transparent to-70% motion-safe:animate-drift" />

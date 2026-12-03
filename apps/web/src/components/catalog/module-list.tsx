@@ -3,6 +3,7 @@ import { IntentLink as Link } from "@/components/intent-link";
 import type { CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
 import { moduleLockState } from "@/lib/access";
+import { cn } from "@/lib/utils";
 import { countsSummary, type ModuleCounts } from "@/lib/module-tabs";
 import type { SubjectTone } from "@/lib/subject-style";
 import { SUBJECT_TONE } from "./subject-visuals";
@@ -21,6 +22,7 @@ export function ModuleList({
   counts,
   signedIn,
   hasSubjectAccess,
+  festive = false,
 }: {
   tone?: SubjectTone;
   subjectId: string;
@@ -28,6 +30,8 @@ export function ModuleList({
   counts: Map<string, ModuleCounts>;
   signedIn: boolean;
   hasSubjectAccess: boolean;
+  /** Christmas theme: module numbers hang like ornaments. */
+  festive?: boolean;
 }) {
   if (modules.length === 0) {
     return (
@@ -60,8 +64,20 @@ export function ModuleList({
             >
               <span
                 aria-hidden="true"
-                className="flex size-12 shrink-0 items-center justify-center rounded-xl border-[3px] border-line bg-(--tone) text-(--tone-ink) font-display text-lg font-black transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                className={cn(
+                  "relative flex size-12 shrink-0 items-center justify-center border-[3px] border-line bg-(--tone) text-(--tone-ink) font-display text-lg font-black transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6",
+                  festive
+                    ? "mt-2 origin-top rounded-full group-hover:rotate-12 motion-safe:group-hover:animate-swing"
+                    : "rounded-xl",
+                )}
               >
+                {festive ? (
+                  <>
+                    {/* Ornament cap and a glint of light. */}
+                    <span className="absolute -top-2.5 left-1/2 block h-2.5 w-4 -translate-x-1/2 rounded-sm border-2 border-line bg-sunflower" />
+                    <span className="absolute top-1 left-1.5 block size-1.5 rounded-full bg-white/70" />
+                  </>
+                ) : null}
                 {module.number}
               </span>
               <span className="min-w-0 flex-1">
