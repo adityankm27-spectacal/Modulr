@@ -1,10 +1,12 @@
 import { ArrowUpRight, FileText } from "lucide-react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { BackButton } from "@/components/back-button";
 import { IntentLink as Link } from "@/components/intent-link";
 import { SUBJECT_ICON, SUBJECT_TONE } from "@/components/catalog/subject-visuals";
 import { requireOnboardedViewer } from "@/lib/auth";
 import { getCurrentSyllabusVersion, getPyqSubjects } from "@/lib/catalog";
+import { branchHasPyqs } from "@/lib/pyqs";
 import { subjectStyles } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +16,7 @@ export default async function PyqsPage() {
   const { profile } = await requireOnboardedViewer("/pyqs");
   const semester = profile.semester;
   const syllabus = await getCurrentSyllabusVersion(profile.branch_id);
+  if (!branchHasPyqs(syllabus?.branches?.code)) redirect("/home");
   const subjects = syllabus ? await getPyqSubjects(syllabus.id, semester) : [];
   const styles = subjectStyles(subjects);
 

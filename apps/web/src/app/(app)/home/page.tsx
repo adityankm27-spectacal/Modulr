@@ -25,6 +25,7 @@ import { formatTimestamp } from "@modulr/shared";
 import { pluralize } from "@/lib/format";
 import { canUsePlanner } from "@/lib/planner/access";
 import { getPlannerData } from "@/lib/planner/queries";
+import { branchHasPyqs } from "@/lib/pyqs";
 import { subjectStyles } from "@/lib/subject-style";
 import { isChristmasTheme } from "@/lib/theme";
 
@@ -91,6 +92,8 @@ export default async function HomePage() {
     }
   }
   const firstName = profile.full_name?.split(" ")[0];
+  // Past papers are only uploaded for IT so far.
+  const showPyqs = branchHasPyqs(syllabus?.branches?.code);
   const styles = subjectStyles(subjects);
   const moduleTotal = subjects.reduce((sum, s) => sum + (s.modules[0]?.count ?? 0), 0);
 
@@ -282,19 +285,21 @@ export default async function HomePage() {
                     </li>
                   );
                 })}
-                <li>
-                  <SubjectCard
-                    href="/pyqs"
-                    name="PYQs"
-                    description={null}
-                    moduleCount={0}
-                    icon="pyq"
-                    tone="periwinkle"
-                    index={subjects.length}
-                    meta={`Past papers · ${pluralize(subjects.length, "subject")}`}
-                    festive={festive}
-                  />
-                </li>
+                {showPyqs ? (
+                  <li>
+                    <SubjectCard
+                      href="/pyqs"
+                      name="PYQs"
+                      description={null}
+                      moduleCount={0}
+                      icon="pyq"
+                      tone="periwinkle"
+                      index={subjects.length}
+                      meta={`Past papers · ${pluralize(subjects.length, "subject")}`}
+                      festive={festive}
+                    />
+                  </li>
+                ) : null}
               </ul>
             )}
           </section>
