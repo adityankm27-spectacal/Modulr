@@ -92,7 +92,7 @@ export default async function HomePage() {
     }
   }
   const firstName = profile.full_name?.split(" ")[0];
-  // Past papers are only uploaded for IT so far.
+  // Past papers are only uploaded for some branches (see lib/pyqs).
   const showPyqs = branchHasPyqs(syllabus?.branches?.code);
   const styles = subjectStyles(subjects);
   const moduleTotal = subjects.reduce((sum, s) => sum + (s.modules[0]?.count ?? 0), 0);
