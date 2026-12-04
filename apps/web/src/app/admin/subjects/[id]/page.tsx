@@ -97,7 +97,7 @@ export default async function SubjectAdminPage({ params }: { params: Promise<{ i
 
       <AdminSection
         title="PYQ papers"
-        description="Previous-year papers for the whole subject. Upload one or several PDFs at once; each is named after its file, and you can rename it below. Any signed-in IT or AIDS student opens them from PYQs on their home page, no plan needed."
+        description="Previous-year papers for the whole subject. Upload one or several PDFs at once; each is named after its file, and you can rename it below. Any signed-in IT, AIDS or Computer Engineering student opens them from PYQs on their home page, no plan needed."
       >
         <div className="space-y-3">
           <PdfUpload
