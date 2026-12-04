@@ -698,6 +698,11 @@ async function removePdfFile(supabase: Supabase, path: string | null | undefined
     .select("id", { count: "exact", head: true })
     .eq("pyq_pdf_path", path);
   if (subjects) return;
+  const { count: papers } = await supabase
+    .from("subject_pyq_papers")
+    .select("id", { count: "exact", head: true })
+    .eq("pdf_path", path);
+  if (papers) return;
   await supabase.storage.from("notes").remove([path]);
 }
 
@@ -810,47 +815,77 @@ const subjectPyqAttach = z.object({
   subjectId: z.uuid(),
   // Uploaded by the admin's browser to notes/subjects/<subject id>/<random uuid>.pdf.
   path: z.string().regex(/^subjects\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/, "Invalid file path."),
+  title: z.string().trim().min(1, "Give the paper a name.").max(120),
 });
 
-/** Called after the browser uploaded a PDF: makes it this subject's PYQ paper. */
+/** Called after the browser uploaded a PDF: adds it as one more PYQ paper of the subject. */
 export async function attachSubjectPyqPdf(
   input: z.infer<typeof subjectPyqAttach>,
 ): Promise<ActionState> {
-  return runAdminAction(input, subjectPyqAttach, async ({ subjectId, path }, supabase) => {
+  return runAdminAction(input, subjectPyqAttach, async ({ subjectId, path, title }, supabase) => {
     if (!path.startsWith(`subjects/${subjectId}/`))
       throw new AdminError("That file belongs to another subject.");
     const { data: subject, error } = await supabase
       .from("subjects")
-      .select("pyq_pdf_path, is_published")
+      .select("is_published")
       .eq("id", subjectId)
       .maybeSingle();
     check(error);
     if (!subject) throw new AdminError("Subject not found. Reload the page.");
     check(
-      (await supabase.from("subjects").update({ pyq_pdf_path: path }).eq("id", subjectId)).error,
+      (
+        await supabase
+          .from("subject_pyq_papers")
+          .insert({ subject_id: subjectId, title, pdf_path: path })
+      ).error,
     );
-    if (subject.pyq_pdf_path && subject.pyq_pdf_path !== path) {
-      await removePdfFile(supabase, subject.pyq_pdf_path);
-    }
     return subject.is_published
-      ? "PYQ paper attached. Students see it under PYQs on their home page."
-      : "PYQ paper attached. Students will see it once the subject is published.";
+      ? `"${title}" added. Students see it under PYQs on their home page.`
+      : `"${title}" added. Students will see it once the subject is published.`;
   });
 }
 
-/** Removes a subject's PYQ paper and deletes the file. */
-export async function removeSubjectPyqPdf(_: ActionState, form: FormData) {
+const pyqPaperRename = z.object({
+  id: z.uuid(),
+  title: z.string().trim().min(1, "Give the paper a name.").max(120),
+});
+
+/** Renames one PYQ paper (the name students pick it by). */
+export async function renamePyqPaper(_: ActionState, form: FormData) {
+  return runAdminAction(form, pyqPaperRename, async ({ id, title }, supabase) => {
+    const { data, error } = await supabase
+      .from("subject_pyq_papers")
+      .update({ title })
+      .eq("id", id)
+      .select("id");
+    check(error);
+    if (!data?.length) throw new AdminError("Paper not found. Reload the page.");
+    return "Name saved.";
+  });
+}
+
+/** Removes one PYQ paper and deletes its file. */
+export async function removePyqPaper(_: ActionState, form: FormData) {
   return runAdminAction(form, idSchema, async ({ id }, supabase) => {
-    const { data: subject, error } = await supabase
-      .from("subjects")
-      .select("pyq_pdf_path")
+    const { data: paper, error } = await supabase
+      .from("subject_pyq_papers")
+      .select("pdf_path, title")
       .eq("id", id)
       .maybeSingle();
     check(error);
-    if (!subject) throw new AdminError("Subject not found. Reload the page.");
-    check((await supabase.from("subjects").update({ pyq_pdf_path: null }).eq("id", id)).error);
-    await removePdfFile(supabase, subject.pyq_pdf_path);
-    return "PYQ paper removed.";
+    if (!paper) throw new AdminError("Paper not found. Reload the page.");
+    check((await supabase.from("subject_pyq_papers").delete().eq("id", id)).error);
+    // The old single-paper column may still point at a paper carried over from it.
+    check(
+      (
+        await supabase
+          .from("subjects")
+          .update({ pyq_pdf_path: null })
+          .eq("pyq_pdf_path", paper.pdf_path)
+      ).error,
+    );
+    await removePdfFile(supabase, paper.pdf_path);
+    return `"${paper.title}" removed.`;
   });
 }
 

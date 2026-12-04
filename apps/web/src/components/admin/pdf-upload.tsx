@@ -13,15 +13,15 @@ const MAX_BYTES = 20 * 1024 * 1024;
 
 type Phase =
   | { kind: "idle" }
-  | { kind: "uploading" }
+  | { kind: "uploading"; label: string }
   | { kind: "done"; message: string }
   | { kind: "error"; message: string };
 
 /**
  * Uploads a PDF straight from the admin's browser to the private `notes` bucket
  * (storage policy: admins only), then attaches it to the module's document of `kind`,
- * or, with `programId`, to that code program, or, with `subjectId`, as that subject's
- * PYQ paper.
+ * or, with `programId`, to that code program, or, with `subjectId`, as new PYQ papers of
+ * that subject (several files at once, each named after its file).
  */
 export function PdfUpload({
   moduleId,
@@ -47,42 +47,56 @@ export function PdfUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
 
-  async function upload(file: File) {
-    if (file.type !== "application/pdf") {
-      setPhase({ kind: "error", message: "Choose a PDF file." });
-      return;
-    }
-    if (file.size > MAX_BYTES) {
-      setPhase({ kind: "error", message: "The PDF is larger than 20 MB." });
-      return;
-    }
-    setPhase({ kind: "uploading" });
+  /** Uploads and attaches one file. */
+  async function uploadOne(file: File): Promise<{ ok: boolean; message: string }> {
+    const fail = (message: string) => ({ ok: false, message });
+    if (file.type !== "application/pdf") return fail(`${file.name} is not a PDF.`);
+    if (file.size > MAX_BYTES) return fail(`${file.name} is larger than 20 MB.`);
     const folder = subjectId ? `subjects/${subjectId}` : moduleId;
-    if (!folder) {
-      setPhase({ kind: "error", message: "Nothing to attach the PDF to." });
-      return;
-    }
+    if (!folder) return fail("Nothing to attach the PDF to.");
     const path = `${folder}/${crypto.randomUUID()}.pdf`;
     const { error } = await createClient()
       .storage.from("notes")
       .upload(path, file, { contentType: "application/pdf", upsert: false });
-    if (error) {
-      setPhase({ kind: "error", message: `Upload failed: ${error.message}` });
-      return;
-    }
+    if (error) return fail(`Upload of ${file.name} failed: ${error.message}`);
     const result = subjectId
-      ? await attachSubjectPyqPdf({ subjectId, path })
+      ? await attachSubjectPyqPdf({ subjectId, path, title: paperTitle(file.name) })
       : programId
         ? await attachProgramPdf({ programId, path })
         : moduleId && kind && title
           ? await attachPdf({ moduleId, kind, path, title })
           : { status: "error" as const, message: "Nothing to attach the PDF to." };
-    if (result.status === "error") {
-      setPhase({ kind: "error", message: result.message ?? "Couldn't attach the PDF." });
-      return;
+    if (result.status === "error") return fail(result.message ?? `Couldn't attach ${file.name}.`);
+    return { ok: true, message: result.message ?? "PDF attached." };
+  }
+
+  async function upload(files: File[]) {
+    const errors: string[] = [];
+    let added = 0;
+    let lastMessage = "";
+    for (const [index, file] of files.entries()) {
+      setPhase({
+        kind: "uploading",
+        label: files.length > 1 ? `Uploading ${index + 1} of ${files.length}…` : "Uploading…",
+      });
+      const outcome = await uploadOne(file);
+      if (outcome.ok) {
+        added += 1;
+        lastMessage = outcome.message;
+      } else errors.push(outcome.message);
     }
-    setPhase({ kind: "done", message: result.message ?? "PDF attached." });
-    router.refresh();
+    if (added) router.refresh();
+    if (errors.length) {
+      setPhase({
+        kind: "error",
+        message: added ? `${added} added. ${errors.join(" ")}` : errors.join(" "),
+      });
+    } else {
+      setPhase({
+        kind: "done",
+        message: files.length > 1 ? `${added} PYQ papers added.` : lastMessage,
+      });
+    }
   }
 
   return (
@@ -90,18 +104,23 @@ export function PdfUpload({
       <div className="flex flex-wrap items-center gap-3">
         <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
         <p className="flex-1 text-sm">
-          {hasPdf ? "A PDF is attached. Students see it (view only, no download)." : hint}
+          {subjectId
+            ? hint
+            : hasPdf
+              ? "A PDF is attached. Students see it (view only, no download)."
+              : hint}
         </p>
         <input
           ref={inputRef}
           type="file"
           accept="application/pdf"
+          multiple={Boolean(subjectId)}
           className="sr-only"
-          aria-label="Choose a PDF"
+          aria-label={subjectId ? "Choose PDFs" : "Choose a PDF"}
           onChange={(e) => {
-            const file = e.target.files?.[0];
+            const files = Array.from(e.target.files ?? []);
             e.target.value = "";
-            if (file) void upload(file);
+            if (files.length) void upload(subjectId ? files : files.slice(0, 1));
           }}
         />
         <Button
@@ -116,11 +135,11 @@ export function PdfUpload({
           ) : (
             <Upload aria-hidden="true" />
           )}
-          {hasPdf ? "Replace PDF" : "Upload PDF"}
+          {subjectId ? "Upload PDFs" : hasPdf ? "Replace PDF" : "Upload PDF"}
         </Button>
       </div>
       <p role="status" aria-live="polite" className="text-sm">
-        {phase.kind === "uploading" ? "Uploading…" : null}
+        {phase.kind === "uploading" ? phase.label : null}
         {phase.kind === "done" ? (
           <span className="inline-flex items-center gap-1 font-semibold text-success">
             <CheckCircle2 className="size-4" aria-hidden="true" />
@@ -136,4 +155,14 @@ export function PdfUpload({
       </p>
     </div>
   );
+}
+
+/** "May_2024 IT.pdf" -> "May 2024 IT": the paper's starting name, editable afterwards. */
+function paperTitle(fileName: string) {
+  const name = fileName
+    .replace(/\.pdf$/i, "")
+    .replace(/[_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (name || "PYQ paper").slice(0, 120);
 }

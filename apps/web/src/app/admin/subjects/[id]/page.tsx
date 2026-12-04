@@ -19,7 +19,8 @@ import { buttonVariants } from "@/components/ui/button";
 import {
   addPracticals,
   deleteSubject,
-  removeSubjectPyqPdf,
+  removePyqPaper,
+  renamePyqPaper,
   savePractical,
   saveModule,
   saveSubject,
@@ -43,6 +44,9 @@ export default async function SubjectAdminPage({ params }: { params: Promise<{ i
   const data = isUuid(id) ? await getSubjectAdmin(id) : null;
   if (!data) notFound();
   const { subject, modules, practicals, crossModule } = data;
+  const pyqPapers = [...subject.subject_pyq_papers].sort(
+    (a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at),
+  );
   const nextNumber = Math.max(0, ...modules.map((m) => m.number)) + 1;
   const nextPracticalNumber = Math.max(0, ...practicals.map((p) => p.number)) + 1;
 
@@ -92,24 +96,50 @@ export default async function SubjectAdminPage({ params }: { params: Promise<{ i
       </div>
 
       <AdminSection
-        title="PYQ paper"
-        description="One PDF of previous-year papers for the whole subject. Any signed-in student opens it from PYQs on their home page, no plan needed."
+        title="PYQ papers"
+        description="Previous-year papers for the whole subject. Upload one or several PDFs at once; each is named after its file, and you can rename it below. Any signed-in IT student opens them from PYQs on their home page, no plan needed."
       >
         <div className="space-y-3">
           <PdfUpload
             subjectId={subject.id}
-            hasPdf={Boolean(subject.pyq_pdf_path)}
-            hint="No PYQ paper yet. Students see this subject as Coming soon under PYQs."
+            hasPdf={pyqPapers.length > 0}
+            hint={
+              pyqPapers.length
+                ? `${pyqPapers.length} ${pyqPapers.length === 1 ? "paper" : "papers"} attached. Upload more to add them.`
+                : "No PYQ papers yet. Students see this subject as Coming soon under PYQs."
+            }
           />
-          {subject.pyq_pdf_path ? (
-            <ActionForm
-              action={removeSubjectPyqPdf}
-              submitLabel="Remove PDF"
-              submitVariant="outline"
-              confirm="Remove the PYQ paper? Students will no longer see it."
-            >
-              <input type="hidden" name="id" value={subject.id} />
-            </ActionForm>
+          {pyqPapers.length ? (
+            <ul className="space-y-2">
+              {pyqPapers.map((paper) => (
+                <li
+                  key={paper.id}
+                  className="flex flex-wrap items-end gap-2 rounded-xl border-2 p-3"
+                >
+                  <ActionForm
+                    action={renamePyqPaper}
+                    submitLabel="Save name"
+                    submitVariant="outline"
+                    className="flex min-w-0 flex-1 flex-wrap items-end gap-2 space-y-0"
+                  >
+                    <input type="hidden" name="id" value={paper.id} />
+                    <TextField
+                      name="title"
+                      label="Paper name"
+                      defaultValue={paper.title}
+                      maxLength={120}
+                      required
+                      className="min-w-48 flex-1"
+                    />
+                  </ActionForm>
+                  <DeleteButton
+                    action={removePyqPaper}
+                    fields={{ id: paper.id }}
+                    what={`the paper "${paper.title}"`}
+                  />
+                </li>
+              ))}
+            </ul>
           ) : null}
         </div>
       </AdminSection>
