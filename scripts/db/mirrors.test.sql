@@ -69,6 +69,31 @@ delete from public.modules where subject_id = :mirB and number = 2;
 select tests.check((select count(*) from public.modules where subject_id in (:mirA, :mirB)) = 0,
   'mirror: deleting a module in B deletes it in A');
 
+-- Three subjects in one group: a row made in any of them reaches both others.
+insert into public.subjects (id, syllabus_version_id, semester, code, name)
+values ('4f000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000001', 3, 'MIR-C', 'Mirror C');
+insert into public.subject_mirrors values
+  ('4f000000-0000-4000-8000-000000000001', '4f000000-0000-4000-8000-000000000003'),
+  ('4f000000-0000-4000-8000-000000000003', '4f000000-0000-4000-8000-000000000001'),
+  ('4f000000-0000-4000-8000-000000000002', '4f000000-0000-4000-8000-000000000003'),
+  ('4f000000-0000-4000-8000-000000000003', '4f000000-0000-4000-8000-000000000002');
+\set mirC '''4f000000-0000-4000-8000-000000000003'''
+
+insert into public.modules (subject_id, number, title) values (:mirA, 7, 'Three-way');
+select tests.check((select count(*) from public.modules where number = 7 and subject_id in (:mirA, :mirB, :mirC)) = 3,
+  'mirror3: module made in A appears in B and C');
+insert into public.topics (module_id, title)
+  select id, 'Topic from C' from public.modules where subject_id = :mirC and number = 7;
+select tests.check((select count(*) from public.topics t join public.modules m on m.id = t.module_id
+  where m.number = 7 and t.title = 'Topic from C') = 3, 'mirror3: topic made in C appears in A and B');
+update public.topics set title = 'Topic edited in B'
+  where title = 'Topic from C' and module_id in (select id from public.modules where subject_id = :mirB);
+select tests.check((select count(*) from public.topics where title = 'Topic edited in B') = 3,
+  'mirror3: editing in B edits A and C');
+delete from public.modules where subject_id = :mirC and number = 7;
+select tests.check((select count(*) from public.modules where number = 7 and subject_id in (:mirA, :mirB, :mirC)) = 0,
+  'mirror3: deleting in C deletes in A and B');
+
 rollback;
 \o
 \echo 'Mirror tests passed.'

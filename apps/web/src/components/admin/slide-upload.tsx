@@ -117,10 +117,14 @@ export function SlideUpload({ moduleId, replaceId }: { moduleId: string; replace
         </Button>
       </div>
       {replacing ? null : (
-        <p className="text-sm text-muted-foreground">
-          PowerPoint (.pptx, .ppt), PDF or Word (.docx, .doc), up to 50 MB. PDFs show in the
-          view-only viewer; PowerPoint and Word files are offered as a download.
-        </p>
+        <div className="space-y-1 text-sm">
+          <p className="font-bold">Upload decks as PDF so students can view them on the site.</p>
+          <p className="text-muted-foreground">
+            In PowerPoint, Keynote or Google Slides use Export / Download as PDF first. PDFs open in
+            the view-only viewer; PowerPoint (.pptx, .ppt) and Word (.docx, .doc) files can only be
+            downloaded, and often won&apos;t open on phones. Up to 50 MB.
+          </p>
+        </div>
       )}
       <p role="status" aria-live="polite" className="text-sm">
         {phase.kind === "uploading" ? `Uploading ${phase.name}…` : null}
