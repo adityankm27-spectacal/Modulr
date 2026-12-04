@@ -123,13 +123,13 @@ export const getSubjectsForSemester = cache(
   ),
 );
 
-/** A semester's published subjects with their PYQ paper, if one is attached. */
+/** A semester's published subjects with how many PYQ papers each has. */
 export async function getPyqSubjects(syllabusVersionId: string, semester: number) {
   const supabase = await createClient();
   return rows(
     await supabase
       .from("subjects")
-      .select("id, name, code, pyq_pdf_path, updated_at")
+      .select("id, name, code, updated_at, subject_pyq_papers(count)")
       .eq("syllabus_version_id", syllabusVersionId)
       .eq("semester", semester)
       .eq("is_published", true)
@@ -138,15 +138,17 @@ export async function getPyqSubjects(syllabusVersionId: string, semester: number
   );
 }
 
-/** One published subject's PYQ paper path (null if none). */
+/** One published subject with its PYQ papers, in display order. */
 export async function getSubjectPyq(subjectId: string) {
   const supabase = await createClient();
   return maybe(
     await supabase
       .from("subjects")
-      .select("id, name, pyq_pdf_path")
+      .select("id, name, subject_pyq_papers(id, title, pdf_path)")
       .eq("id", subjectId)
       .eq("is_published", true)
+      .order("sort_order", { referencedTable: "subject_pyq_papers" })
+      .order("created_at", { referencedTable: "subject_pyq_papers" })
       .maybeSingle(),
     "subject",
   );

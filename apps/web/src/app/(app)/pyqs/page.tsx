@@ -25,7 +25,7 @@ export default async function PyqsPage() {
       <BackButton fallbackHref="/home" />
       <h1 className="mt-4 text-4xl font-black sm:text-5xl">PYQs</h1>
       <p className="mt-2 text-muted-foreground">
-        Previous-year question papers for Semester {semester}. Pick a subject to open its paper.
+        Previous-year question papers for Semester {semester}. Pick a subject to open its papers.
       </p>
 
       {subjects.length === 0 ? (
@@ -39,7 +39,8 @@ export default async function PyqsPage() {
             const style = styles.get(subject.id);
             const Icon = SUBJECT_ICON[style?.icon ?? "atom"];
             const tone = SUBJECT_TONE[style?.tone ?? "cobalt"];
-            const ready = Boolean(subject.pyq_pdf_path);
+            const paperCount = subject.subject_pyq_papers[0]?.count ?? 0;
+            const ready = paperCount > 0;
             const body = (
               <>
                 <span
@@ -56,7 +57,9 @@ export default async function PyqsPage() {
                   </span>
                   <span className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
                     <FileText className="size-4" aria-hidden="true" />
-                    {ready ? "PYQ paper" : "Coming soon"}
+                    {ready
+                      ? `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`
+                      : "Coming soon"}
                   </span>
                 </span>
                 {ready ? (

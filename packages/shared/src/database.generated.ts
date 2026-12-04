@@ -1069,6 +1069,42 @@ export type Database = {
           },
         ];
       };
+      subject_pyq_papers: {
+        Row: {
+          created_at: string;
+          id: string;
+          pdf_path: string;
+          sort_order: number;
+          subject_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          pdf_path: string;
+          sort_order?: number;
+          subject_id: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          pdf_path?: string;
+          sort_order?: number;
+          subject_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "subject_pyq_papers_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       subjects: {
         Row: {
           code: string;
