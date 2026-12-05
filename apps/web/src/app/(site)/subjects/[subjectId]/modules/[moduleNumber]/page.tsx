@@ -111,6 +111,16 @@ export default async function ModulePage({
   const contentViewer = viewer
     ? { userId: viewer.userId, name: viewer.profile?.full_name ?? "", email: viewer.email ?? "" }
     : null;
+  // Sits right under the video on the Videos tab.
+  const markDone =
+    lock.kind === "open" && viewer && doneIds ? (
+      <MarkModuleDone
+        key={current.id}
+        subjectId={subject.id}
+        moduleId={current.id}
+        initialDone={doneIds.has(current.id)}
+      />
+    ) : null;
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:py-12">
@@ -186,6 +196,7 @@ export default async function ModulePage({
                   selectedProgramId={typeof query.p === "string" ? query.p : undefined}
                   selectedSlideId={typeof query.s === "string" ? query.s : undefined}
                   autoplay={id === tab && query.autoplay === "1"}
+                  belowVideo={id === "videos" ? markDone : undefined}
                 />
               </Suspense>,
             ]),
@@ -215,17 +226,6 @@ export default async function ModulePage({
           </div>
         </>
       )}
-
-      {lock.kind === "open" && viewer && doneIds ? (
-        <div className="mt-12">
-          <MarkModuleDone
-            key={current.id}
-            subjectId={subject.id}
-            moduleId={current.id}
-            initialDone={doneIds.has(current.id)}
-          />
-        </div>
-      ) : null}
 
       <nav aria-label="Other modules" className="mt-12 grid grid-cols-2 gap-3 border-t pt-6">
         {previous ? (
