@@ -1,4 +1,4 @@
-import { ChevronLeft, Sparkles } from "lucide-react";
+import { ChevronLeft, Info, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import { IntentLink as Link } from "@/components/intent-link";
 import { notFound } from "next/navigation";
@@ -125,6 +125,20 @@ export default async function SubjectPage({ params }: { params: Params }) {
             {freeText ? "Start free" : "Get started"}
           </Link>
         </div>
+      ) : null}
+
+      {/* Temporary: AIDS module names are wrong until they are corrected. */}
+      {subject.syllabus_versions.branches.code === "AIDS" ? (
+        <p
+          role="note"
+          className="mt-8 flex items-start gap-3 rounded-2xl border-[3px] border-line bg-white px-4 py-3 text-sm text-foreground"
+        >
+          <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span>
+            <strong>Note:</strong> Some module names are currently shown incorrectly. We&apos;re
+            fixing them and will update them soon. Sorry for the confusion!
+          </span>
+        </p>
       ) : null}
 
       <section aria-labelledby="modules-heading" className="mt-10">
