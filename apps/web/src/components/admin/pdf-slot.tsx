@@ -6,8 +6,8 @@ import { PDF_LABELS, type PdfDocumentKind } from "@/lib/pdf-documents";
 
 /**
  * Upload / replace / remove the PDF for one module tab. `showPublish` adds a Published
- * switch for PDF-only documents (question sheets); notes and formula sheets publish
- * through their own form, so they don't get a second switch.
+ * switch for PDF-only documents (question sheets); notes and formula sheets show the
+ * same switch in their section header instead, since they can also be text-only.
  */
 export function PdfSlot({
   moduleId,

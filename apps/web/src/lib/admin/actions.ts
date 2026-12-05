@@ -1007,8 +1007,9 @@ export async function saveDocument(_: ActionState, form: FormData) {
       }
       return "Saved";
     }
-    check((await supabase.from("documents").insert(values)).error);
-    return "Saved";
+    // New documents start as drafts; the Published/Draft switch publishes them.
+    check((await supabase.from("documents").insert({ ...values, is_published: false })).error);
+    return "Saved as a draft. Publish it to show it to students.";
   });
 }
 
