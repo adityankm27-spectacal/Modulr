@@ -127,18 +127,21 @@ export default async function SubjectPage({ params }: { params: Params }) {
         </div>
       ) : null}
 
-      <p
-        role="note"
-        className="mt-8 flex items-start gap-3 rounded-2xl border-[3px] border-line bg-white px-4 py-3 text-sm text-foreground"
-      >
-        <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span>
-          <strong>Note:</strong> Some module names are currently shown incorrectly. We&apos;re
-          fixing them and will update them soon. Sorry for the confusion!
-        </span>
-      </p>
+      {/* Temporary: AIDS module names are wrong until they are corrected. */}
+      {subject.syllabus_versions.branches.code === "AIDS" ? (
+        <p
+          role="note"
+          className="mt-8 flex items-start gap-3 rounded-2xl border-[3px] border-line bg-white px-4 py-3 text-sm text-foreground"
+        >
+          <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span>
+            <strong>Note:</strong> Some module names are currently shown incorrectly. We&apos;re
+            fixing them and will update them soon. Sorry for the confusion!
+          </span>
+        </p>
+      ) : null}
 
-      <section aria-labelledby="modules-heading" className="mt-6">
+      <section aria-labelledby="modules-heading" className="mt-10">
         <h2 id="modules-heading" className="text-xl">
           Modules
         </h2>
