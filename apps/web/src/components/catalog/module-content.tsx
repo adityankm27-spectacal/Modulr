@@ -34,7 +34,7 @@ import {
   getWatchProgress,
   type QuestionRow,
 } from "@/lib/catalog";
-import { formatDuration, pluralize } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
 import type { ModuleTabId } from "@/lib/module-tabs";
 import { sortByFrequency } from "@/lib/questions";
 import { QUESTION_SHEET_KIND } from "@/lib/pdf-documents";
@@ -327,9 +327,6 @@ export async function VideosTab({
                             <Clock className="size-3.5" aria-hidden="true" />
                             {duration}
                           </span>
-                        ) : null}
-                        {readChapters(video.chapters).length ? (
-                          <span>{pluralize(readChapters(video.chapters).length, "chapter")}</span>
                         ) : null}
                         {video.processing_status !== "ready" ? <Badge>Processing</Badge> : null}
                         {drafts && !video.is_published ? (
