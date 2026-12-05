@@ -1,4 +1,4 @@
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Check, Lock } from "lucide-react";
 import { IntentLink as Link } from "@/components/intent-link";
 import type { CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ export function ModuleList({
   signedIn,
   hasSubjectAccess,
   festive = false,
+  doneIds,
 }: {
   tone?: SubjectTone;
   subjectId: string;
@@ -32,6 +33,8 @@ export function ModuleList({
   hasSubjectAccess: boolean;
   /** Christmas theme: module numbers hang like ornaments. */
   festive?: boolean;
+  /** Modules the signed-in student has marked done; left out for visitors. */
+  doneIds?: ReadonlySet<string>;
 }) {
   if (modules.length === 0) {
     return (
@@ -52,6 +55,7 @@ export function ModuleList({
           hasSubjectAccess,
         });
         const locked = lock.kind !== "open" && !module.is_free_preview;
+        const done = doneIds?.has(module.id) ?? false;
         return (
           <li
             key={module.id}
@@ -79,14 +83,28 @@ export function ModuleList({
                   </>
                 ) : null}
                 {module.number}
+                {done ? (
+                  <span className="absolute -right-2 -bottom-2 flex size-6 items-center justify-center rounded-full border-2 border-line bg-mint text-ink">
+                    <Check className="size-3.5" strokeWidth={4} />
+                  </span>
+                ) : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="sr-only">Module {module.number}: </span>
+                <span className="sr-only">
+                  Module {module.number}
+                  {doneIds ? (done ? " (done)" : " (not done yet)") : null}:{" "}
+                </span>
                 <span className="block font-bold leading-snug">{module.title}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">
                   {countsSummary(counts.get(module.id))}
                 </span>
                 <span className="mt-2 flex flex-wrap gap-2">
+                  {done ? (
+                    <Badge variant="highlight" aria-hidden="true">
+                      <Check />
+                      Done
+                    </Badge>
+                  ) : null}
                   {module.is_free_preview ? <Badge variant="free">Free preview</Badge> : null}
                   {locked ? (
                     <Badge variant="locked">

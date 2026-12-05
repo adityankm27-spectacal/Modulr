@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ModuleList } from "@/components/catalog/module-list";
 import { PracticalList } from "@/components/catalog/practical-list";
 import { SubjectHero } from "@/components/catalog/subject-hero";
+import { SubjectProgressBar } from "@/components/catalog/subject-progress";
 import { buttonVariants } from "@/components/ui/button";
 import { getViewer } from "@/lib/auth";
 import {
@@ -16,6 +17,8 @@ import {
   hasSubjectAccess,
 } from "@/lib/catalog";
 import { pluralize } from "@/lib/format";
+import { subjectProgress } from "@/lib/module-progress";
+import { getCompletedModuleIds } from "@/lib/module-progress-queries";
 import { tabCount } from "@/lib/module-tabs";
 import { signInPath } from "@/lib/redirect";
 import { isChristmasTheme } from "@/lib/theme";
@@ -52,6 +55,22 @@ export default async function SubjectPage({ params }: { params: Params }) {
     viewer ? hasSubjectAccess(viewer.userId, subject.id) : Promise.resolve(false),
     getPracticals(subject.id),
   ]);
+  // Progress is an extra: if it can't load, the page still shows without it.
+  const doneIds = viewer
+    ? await getCompletedModuleIds(
+        viewer.userId,
+        modules.map((m) => m.id),
+      ).catch((error: unknown) => {
+        console.error(error);
+        return null;
+      })
+    : null;
+  const progress = doneIds
+    ? subjectProgress(
+        modules.map((m) => m.id),
+        doneIds,
+      )
+    : null;
 
   const videoTotal = modules.reduce((sum, m) => sum + tabCount("videos", counts.get(m.id)), 0);
   const freeNumbers = modules.filter((m) => m.is_free_preview).map((m) => m.number);
@@ -127,6 +146,10 @@ export default async function SubjectPage({ params }: { params: Params }) {
         </div>
       ) : null}
 
+      {progress ? (
+        <SubjectProgressBar progress={progress} tone={style.tone} festive={festive} />
+      ) : null}
+
       {/* Temporary: AIDS module names are wrong until they are corrected. */}
       {subject.syllabus_versions.branches.code === "AIDS" ? (
         <p
@@ -154,6 +177,7 @@ export default async function SubjectPage({ params }: { params: Params }) {
             signedIn={Boolean(viewer)}
             hasSubjectAccess={access}
             festive={festive}
+            doneIds={doneIds ?? undefined}
           />
         </div>
       </section>
