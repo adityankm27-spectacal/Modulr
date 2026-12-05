@@ -135,8 +135,8 @@ export default async function SubjectPage({ params }: { params: Params }) {
         >
           <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span>
-            <strong>Note:</strong> The names of some parts on this page are incorrect. We are
-            correcting them and will update them shortly. We apologise for the inconvenience.
+            <strong>Note:</strong> The part numbers on some videos are incorrect. We are correcting
+            them and will update them shortly. We apologise for the inconvenience.
           </span>
         </p>
       ) : null}
