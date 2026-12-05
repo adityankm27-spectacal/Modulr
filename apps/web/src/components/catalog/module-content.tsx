@@ -71,6 +71,8 @@ interface Props {
    */
   slidesHref?: string;
   autoplay?: boolean;
+  /** Videos tab: shown right under the video (the module's "Mark as done"). */
+  belowVideo?: ReactNode;
 }
 
 /** Content of one module tab for a viewer who has access (RLS has already filtered rows). */
@@ -97,6 +99,7 @@ async function TabContent({
   selectedSlideId,
   slidesHref,
   autoplay = false,
+  belowVideo,
 }: Props) {
   switch (tab) {
     case "code":
@@ -120,6 +123,7 @@ async function TabContent({
           basePath={basePath}
           selectedVideoId={selectedVideoId}
           autoplay={autoplay}
+          belowVideo={belowVideo}
         />
       );
     case "notes":
@@ -161,6 +165,7 @@ export async function VideosTab({
   basePath,
   selectedVideoId,
   autoplay,
+  belowVideo,
 }: {
   /** A module's videos, or (instead) a practical's or a code program's. */
   moduleId?: string;
@@ -175,6 +180,8 @@ export async function VideosTab({
   basePath: string;
   selectedVideoId?: string;
   autoplay: boolean;
+  /** Shown right under the video, above its chapters. */
+  belowVideo?: ReactNode;
 }) {
   const noun = practicalId ? "practical" : codeProgramId ? "program" : "module";
   const videos = practicalId
@@ -182,7 +189,13 @@ export async function VideosTab({
     : codeProgramId
       ? await getCodeProgramVideos(codeProgramId, { drafts })
       : await getVideos(moduleId ?? "", { drafts });
-  if (videos.length === 0) return <ComingSoon>Videos for this {noun} are on their way.</ComingSoon>;
+  if (videos.length === 0)
+    return (
+      <div className="space-y-6">
+        <ComingSoon>Videos for this {noun} are on their way.</ComingSoon>
+        {belowVideo}
+      </div>
+    );
 
   const progress = viewer
     ? await getWatchProgress(
@@ -228,12 +241,16 @@ export async function VideosTab({
             next={after ? { href: `${href(after.id)}&autoplay=1`, title: after.title } : null}
             autoplay={autoplay}
             recordProgress={!drafts}
+            belowVideo={belowVideo}
           />
         ) : (
-          <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-2xl bg-ink p-6 text-center text-white">
-            <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-            <p className="font-semibold">This video is still being prepared. Check back soon.</p>
-          </div>
+          <>
+            <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-2xl bg-ink p-6 text-center text-white">
+              <Loader2 className="size-6 animate-spin" aria-hidden="true" />
+              <p className="font-semibold">This video is still being prepared. Check back soon.</p>
+            </div>
+            {belowVideo}
+          </>
         )}
         {single ? null : (
           <h2 className="font-sans text-lg font-extrabold tracking-normal">{selected.title}</h2>

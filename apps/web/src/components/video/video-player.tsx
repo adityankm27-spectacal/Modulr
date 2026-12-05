@@ -12,7 +12,7 @@ import {
   SkipForward,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,8 @@ interface Props {
   recordProgress?: boolean;
   /** Called as the playhead moves (used by the admin chapter editor). */
   onTimeChange?: (seconds: number) => void;
+  /** Shown right under the video, above the chapters (the module's "Mark as done"). */
+  belowVideo?: ReactNode;
 }
 
 type Load =
@@ -81,6 +83,7 @@ export function VideoPlayer({
   autoplay = false,
   recordProgress = true,
   onTimeChange,
+  belowVideo,
 }: Props) {
   const router = useRouter();
   const container = useRef<HTMLDivElement>(null);
@@ -676,6 +679,8 @@ export function VideoPlayer({
           ) : null}
         </div>
       </div>
+
+      {belowVideo}
 
       {video.chapters.length > 0 ? (
         <nav aria-label="Chapters" className="rounded-2xl border-2 bg-card p-2">
