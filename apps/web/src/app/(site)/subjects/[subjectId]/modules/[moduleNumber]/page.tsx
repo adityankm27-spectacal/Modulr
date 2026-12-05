@@ -4,6 +4,7 @@ import { IntentLink as Link } from "@/components/intent-link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
 import { LockPanel } from "@/components/catalog/lock-panel";
+import { MarkModuleDone } from "@/components/catalog/mark-module-done";
 import { ModuleContent } from "@/components/catalog/module-content";
 import { ModuleTabsNav } from "@/components/catalog/module-tabs-nav";
 import { SUBJECT_TONE } from "@/components/catalog/subject-visuals";
@@ -19,6 +20,7 @@ import {
   hasSubjectAccess,
 } from "@/lib/catalog";
 import { InstantModuleTabs } from "@/components/catalog/instant-module-tabs";
+import { getCompletedModuleIds } from "@/lib/module-progress-queries";
 import { moduleTabs, parseModuleTab } from "@/lib/module-tabs";
 import { parseSplit } from "@/lib/split-view";
 import { isUuid } from "@/lib/validation";
@@ -76,13 +78,20 @@ export default async function ModulePage({
     redirect(`/onboarding?next=${encodeURIComponent(returnTo)}`);
   }
 
-  const [counts, style, access, plans] = await Promise.all([
+  const [counts, style, access, plans, doneIds] = await Promise.all([
     getContentCounts(subject.id),
     getSubjectStyle(subject),
     viewer && !current.is_free_preview
       ? hasSubjectAccess(viewer.userId, subject.id)
       : Promise.resolve(false),
     getActivePlans(),
+    // Progress is an extra: if it can't load, the button simply doesn't show.
+    viewer
+      ? getCompletedModuleIds(viewer.userId, [current.id]).catch((error: unknown) => {
+          console.error(error);
+          return null;
+        })
+      : Promise.resolve(null),
   ]);
 
   const lock = moduleLockState({
@@ -206,6 +215,17 @@ export default async function ModulePage({
           </div>
         </>
       )}
+
+      {lock.kind === "open" && viewer && doneIds ? (
+        <div className="mt-12">
+          <MarkModuleDone
+            key={current.id}
+            subjectId={subject.id}
+            moduleId={current.id}
+            initialDone={doneIds.has(current.id)}
+          />
+        </div>
+      ) : null}
 
       <nav aria-label="Other modules" className="mt-12 grid grid-cols-2 gap-3 border-t pt-6">
         {previous ? (
