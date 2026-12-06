@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Gift, PartyPopper, Sparkles, X } from "lucide-react";
+import { Check, Gift, Heart, PartyPopper, Sparkles, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react";
 import { registerForGiveaway, type GiveawayState } from "@/lib/actions/giveaway";
 import { cn } from "@/lib/utils";
@@ -245,6 +245,16 @@ export function GiveawayGift({
                 <p className="mx-auto mt-4 max-w-sm text-muted-foreground">
                   One lucky Modulr student will win {prize}, just for being here. Register for the
                   draw and you could be the one. The winner will be announced after {closesLabel}.
+                </p>
+                <p className="mx-auto mt-3 flex max-w-sm items-start justify-center gap-2 rounded-2xl bg-pink/15 px-4 py-2.5 text-sm font-semibold text-ink dark:text-foreground">
+                  <Heart
+                    className="mt-0.5 size-4 shrink-0 fill-red text-red motion-safe:animate-twinkle"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Modulr has had an amazing run, and it&apos;s all because of you. This is our
+                    little thank-you, because we love you too much.
+                  </span>
                 </p>
                 <ul className="mt-5 flex flex-wrap justify-center gap-2 text-sm font-extrabold text-ink">
                   <li className="rounded-full border-[3px] border-line bg-mint px-3 py-1">
