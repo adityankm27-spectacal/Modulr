@@ -1555,6 +1555,7 @@ export type Database = {
       can_inspect_user: { Args: { p_user: string }; Returns: boolean };
       code_program_access: { Args: { p_program: string; p_user: string }; Returns: boolean };
       has_access: { Args: { p_module: string; p_user: string }; Returns: boolean };
+      has_paid_subscription: { Args: { p_user?: string }; Returns: boolean };
       has_practical_access: { Args: { p_practical: string; p_user: string }; Returns: boolean };
       practical_visible: { Args: { p_practical: string }; Returns: boolean };
       has_subject_access: { Args: { p_subject: string; p_user: string }; Returns: boolean };

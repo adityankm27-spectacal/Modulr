@@ -53,7 +53,6 @@ export const metadata: Metadata = { title: "My subjects", robots: { index: false
 
 export default async function HomePage() {
   const { profile, userId, email } = await requireOnboardedViewer("/home");
-  const showGiveaway = giveawayOpen();
   // Students only see the semester they chose; they can change it from their account.
   const semester = profile.semester;
 
@@ -75,8 +74,10 @@ export default async function HomePage() {
     getBilling(userId),
     isChristmasTheme(),
     // The giveaway is an extra: if it can't load, the dashboard still shows.
-    showGiveaway ? hasGiveawayEntry(userId).catch(() => false) : false,
+    giveawayOpen() ? hasGiveawayEntry(userId).catch(() => false) : false,
   ]);
+  // Only paying students see the giveaway (and only they can enter it).
+  const showGiveaway = giveawayOpen() && hasSubscriptionAccess;
   // The planner is part of the plan: subscribers, admins and students with free access.
   // It is an extra, so if it can't load the subjects still show.
   const plannerAllowed = canUsePlanner({

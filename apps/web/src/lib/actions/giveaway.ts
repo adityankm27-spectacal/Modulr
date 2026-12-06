@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getViewer } from "@/lib/auth";
+import { getBilling } from "@/lib/billing/queries";
 import { GIVEAWAY, giveawayOpen } from "@/lib/giveaway";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,7 +13,7 @@ export interface GiveawayState {
 
 const ALREADY_REGISTERED = "23505";
 
-/** Registers the signed-in student for the current draw. Registering twice is fine. */
+/** Registers the signed-in subscriber for the current draw. Registering twice is fine. */
 export async function registerForGiveaway(
   _prev: GiveawayState,
   _formData: FormData,
@@ -21,6 +22,10 @@ export async function registerForGiveaway(
   if (!viewer) return { registered: false, error: "Please sign in again to register." };
   if (!giveawayOpen()) {
     return { registered: false, error: "Sorry, registrations for this draw have closed." };
+  }
+  const { hasSubscriptionAccess } = await getBilling(viewer.userId);
+  if (!hasSubscriptionAccess) {
+    return { registered: false, error: "This giveaway is for Modulr subscribers only." };
   }
 
   const supabase = await createClient();
