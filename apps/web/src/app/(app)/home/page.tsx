@@ -12,6 +12,7 @@ import {
   SnowDrift,
 } from "@/components/festive/christmas";
 import { PricingWelcome } from "@/components/billing/pricing-welcome";
+import { GiveawayGift } from "@/components/festive/giveaway-gift";
 import { Planner, PlannerLocked, PlannerUnavailable } from "@/components/planner/planner";
 import { requireOnboardedViewer } from "@/lib/auth";
 import { getBilling } from "@/lib/billing/queries";
@@ -28,6 +29,8 @@ import { getPlannerData } from "@/lib/planner/queries";
 import { branchHasPyqs } from "@/lib/pyqs";
 import { subjectStyles } from "@/lib/subject-style";
 import { isChristmasTheme } from "@/lib/theme";
+import { GIVEAWAY, giveawayOpen } from "@/lib/giveaway";
+import { hasGiveawayEntry } from "@/lib/giveaway-queries";
 
 /** Stickers floating on the right of the welcome banner. */
 const BANNER_STICKERS = [
@@ -49,7 +52,8 @@ const BANNER_STICKERS = [
 export const metadata: Metadata = { title: "My subjects", robots: { index: false } };
 
 export default async function HomePage() {
-  const { profile, userId } = await requireOnboardedViewer("/home");
+  const { profile, userId, email } = await requireOnboardedViewer("/home");
+  const showGiveaway = giveawayOpen();
   // Students only see the semester they chose; they can change it from their account.
   const semester = profile.semester;
 
@@ -60,6 +64,7 @@ export default async function HomePage() {
     freeModules,
     { hasSubscriptionAccess },
     festive,
+    giveawayEntered,
   ] = await Promise.all([
     getCurrentSyllabusVersion(profile.branch_id).then(async (syllabus) => ({
       syllabus,
@@ -69,6 +74,8 @@ export default async function HomePage() {
     getFreeModules(),
     getBilling(userId),
     isChristmasTheme(),
+    // The giveaway is an extra: if it can't load, the dashboard still shows.
+    showGiveaway ? hasGiveawayEntry(userId).catch(() => false) : false,
   ]);
   // The planner is part of the plan: subscribers, admins and students with free access.
   // It is an extra, so if it can't load the subjects still show.
@@ -197,6 +204,14 @@ export default async function HomePage() {
               </dl>
             ) : null}
           </PointerArea>
+          {showGiveaway ? (
+            <GiveawayGift
+              registered={giveawayEntered}
+              email={email}
+              prizeRupees={GIVEAWAY.prizeRupees}
+              closesLabel={GIVEAWAY.closesLabel}
+            />
+          ) : null}
           {continueWatching.length > 0 ? (
             <section aria-labelledby="continue-heading">
               <h2 id="continue-heading" className="text-xl">
