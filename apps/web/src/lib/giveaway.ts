@@ -1,4 +1,4 @@
-/** The Christmas 2026 draw: one registered student wins ₹400. */
+/** The Christmas 2026 draw: one registered subscriber wins ₹400. Paying students only. */
 export const GIVEAWAY = {
   id: "christmas-2026",
   prizeRupees: 400,
