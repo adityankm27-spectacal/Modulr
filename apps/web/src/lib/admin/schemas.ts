@@ -185,7 +185,8 @@ export const documentSchema = z.object({
     .refine(hasImageAlts, IMAGE_ALT_MESSAGE),
   // Optimistic concurrency: the version the editor started from.
   version: optionalInt("Version", 1, 1_000_000),
-  is_published: checkbox,
+  // No is_published: notes and formula sheets publish with their Published/Draft switch,
+  // so saving the text never changes whether students see it.
 });
 
 export const formulaCardSchema = z
