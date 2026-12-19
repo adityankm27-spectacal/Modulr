@@ -13,6 +13,7 @@ import {
 } from "@/components/festive/christmas";
 import { PricingWelcome } from "@/components/billing/pricing-welcome";
 import { GiveawayGift } from "@/components/festive/giveaway-gift";
+import { GiveawayWinner } from "@/components/festive/giveaway-winner";
 import { Planner, PlannerLocked, PlannerUnavailable } from "@/components/planner/planner";
 import { requireOnboardedViewer } from "@/lib/auth";
 import { getBilling } from "@/lib/billing/queries";
@@ -29,7 +30,7 @@ import { getPlannerData } from "@/lib/planner/queries";
 import { branchHasPyqs } from "@/lib/pyqs";
 import { subjectStyles } from "@/lib/subject-style";
 import { isChristmasTheme } from "@/lib/theme";
-import { GIVEAWAY, giveawayOpen } from "@/lib/giveaway";
+import { GIVEAWAY, GIVEAWAY_WINNER, giveawayOpen, showGiveawayWinner } from "@/lib/giveaway";
 import { hasGiveawayEntry } from "@/lib/giveaway-queries";
 
 /** Stickers floating on the right of the welcome banner. */
@@ -205,6 +206,15 @@ export default async function HomePage() {
               </dl>
             ) : null}
           </PointerArea>
+          {/* Everyone sees who won, subscribed or not. */}
+          {showGiveawayWinner() ? (
+            <GiveawayWinner
+              giveawayId={GIVEAWAY.id}
+              name={GIVEAWAY_WINNER.name}
+              prizeRupees={GIVEAWAY.prizeRupees}
+            />
+          ) : null}
+
           {showGiveaway ? (
             <GiveawayGift
               registered={giveawayEntered}

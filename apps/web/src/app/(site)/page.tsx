@@ -11,6 +11,7 @@ import {
 import { IntentLink as Link } from "@/components/intent-link";
 import { redirect } from "next/navigation";
 import { FESTIVE_RED, SantaHat } from "@/components/festive/christmas";
+import { GiveawayWinner } from "@/components/festive/giveaway-winner";
 import { Faq } from "@/components/marketing/faq";
 import { bestValuePlanId, mostPopularPlanId, PlanCard } from "@/components/marketing/plan-card";
 import { PointerArea } from "@/components/motion/pointer-area";
@@ -21,6 +22,7 @@ import { getBilling } from "@/lib/billing/queries";
 import { getActivePlans, getFreeModules, getSettings } from "@/lib/catalog";
 import { freeHeadline, freeShort } from "@/lib/free-modules";
 import { formatPrice } from "@/lib/format";
+import { GIVEAWAY, GIVEAWAY_WINNER, showGiveawayWinner } from "@/lib/giveaway";
 import { faqItems } from "@/lib/marketing";
 import { cn } from "@/lib/utils";
 
@@ -142,6 +144,16 @@ export default async function LandingPage() {
 
   return (
     <main>
+      {showGiveawayWinner() ? (
+        <div className="mx-auto max-w-6xl px-4 pt-8">
+          <GiveawayWinner
+            giveawayId={GIVEAWAY.id}
+            name={GIVEAWAY_WINNER.name}
+            prizeRupees={GIVEAWAY.prizeRupees}
+          />
+        </div>
+      ) : null}
+
       {/* Hero */}
       <section className="relative isolate overflow-hidden">
         <PointerArea className="relative mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:items-center">
