@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { giveawayOpen } from "./giveaway";
+import { giveawayOpen, showGiveawayWinner } from "./giveaway";
 
 describe("giveawayOpen", () => {
   it("is open before 18 December ends in India", () => {
@@ -11,5 +11,17 @@ describe("giveawayOpen", () => {
   it("closes at midnight India time", () => {
     expect(giveawayOpen(new Date("2026-12-18T18:30:00Z"))).toBe(false);
     expect(giveawayOpen(new Date("2026-12-20T00:00:00Z"))).toBe(false);
+  });
+});
+
+describe("showGiveawayWinner", () => {
+  it("stays hidden while the draw is open", () => {
+    expect(showGiveawayWinner(new Date("2026-12-18T18:29:00Z"))).toBe(false);
+  });
+
+  it("shows from the close of the draw until the end of December in India", () => {
+    expect(showGiveawayWinner(new Date("2026-12-18T18:30:00Z"))).toBe(true);
+    expect(showGiveawayWinner(new Date("2026-12-31T18:29:00Z"))).toBe(true);
+    expect(showGiveawayWinner(new Date("2026-12-31T18:30:00Z"))).toBe(false);
   });
 });

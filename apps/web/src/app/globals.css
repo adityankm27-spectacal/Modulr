@@ -46,6 +46,46 @@
   --animate-gift-burst: gift-burst 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-confetti: confetti 1.6s cubic-bezier(0.1, 0.7, 0.3, 1) both;
   --animate-shine: shine 6s linear infinite;
+  --animate-tile-land: tile-land 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-trophy-drop: trophy-drop 1s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --animate-spotlight: spotlight 1.6s ease-in-out infinite alternate;
+  --animate-sunburst: sunburst 40s linear infinite;
+  --animate-flash: flash 0.5s ease-out both;
+
+  /* Giveaway winner: spotlights, letters landing, then a trophy on a turning sunburst. */
+  @keyframes tile-land {
+    from {
+      transform: translateY(-60px) rotate(-14deg) scale(1.5);
+    }
+  }
+  @keyframes trophy-drop {
+    0% {
+      opacity: 0;
+      transform: translateY(-70vh) rotate(-200deg);
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(0) rotate(12deg) scale(1.15, 0.85);
+    }
+  }
+  @keyframes spotlight {
+    from {
+      transform: rotate(-32deg);
+    }
+    to {
+      transform: rotate(32deg);
+    }
+  }
+  @keyframes sunburst {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes flash {
+    from {
+      opacity: 0.6;
+    }
+  }
 
   /* Gift giveaway: the wrapped box wiggles, shakes, pops its lid and bursts confetti. */
   @keyframes gift-wiggle {

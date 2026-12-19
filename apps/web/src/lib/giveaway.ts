@@ -12,3 +12,14 @@ export const GIVEAWAY = {
 export function giveawayOpen(now: Date = new Date()): boolean {
   return now.getTime() < GIVEAWAY.closesAt.getTime();
 }
+
+/** The announced winner, shown to every visitor until the end of 31 December, India time. */
+export const GIVEAWAY_WINNER = {
+  name: "Manan Gupta",
+  shownUntil: new Date("2026-12-31T18:30:00Z"),
+} as const;
+
+/** Whether the winner should be on the site: after the draw closes, until `shownUntil`. */
+export function showGiveawayWinner(now: Date = new Date()): boolean {
+  return !giveawayOpen(now) && now.getTime() < GIVEAWAY_WINNER.shownUntil.getTime();
+}
